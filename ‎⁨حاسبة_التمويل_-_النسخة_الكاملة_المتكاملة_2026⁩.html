@@ -1,0 +1,3724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة التمويل | الاستوديو المالي الموحد</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8FAFC',
+            surface: '#FFFFFF',
+            surfacesoft: '#F1F5F9',
+            navy: '#0F172A',
+            royal: '#1E3A8A',
+            slatebody: '#334155',
+            muted: '#64748B',
+            hairline: '#E2E8F0',
+            emeraldaccent: '#059669',
+            emeraldsoft: '#ECFDF5',
+          },
+          boxShadow: {
+            studio: '0 1px 3px rgba(15, 23, 42, 0.04), 0 18px 45px -18px rgba(15, 23, 42, 0.09)',
+            drawer: '-20px 0 50px rgba(15, 23, 42, 0.16)',
+            floating: '0 -8px 28px rgba(15, 23, 42, 0.09)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      max-width: 100vw;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    input, select, button {
+      max-width: 100%;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes studioReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .studio-reveal {
+      animation: studioReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .smooth-accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .smooth-accordion.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .smooth-accordion-inner {
+      overflow: hidden;
+    }
+
+    @keyframes pulseGlow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.38);
+      }
+      70% {
+        box-shadow: 0 0 0 8px rgba(5, 150, 105, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0);
+      }
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .segmented-control {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-radius: 0.85rem;
+      padding: 0.25rem;
+    }
+
+    .segmented-pill {
+      position: absolute;
+      top: 0.25rem;
+      bottom: 0.25rem;
+      right: 0.25rem;
+      width: calc(50% - 0.25rem);
+      background-color: #FFFFFF;
+      border-radius: 0.65rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .segmented-control[data-active="second"] .segmented-pill {
+      transform: translateX(-100%);
+    }
+
+    .segmented-control-3 {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: #E2E8F0;
+      border: 1px solid #CBD5E1;
+      border-radius: 1rem;
+      padding: 0.28rem;
+    }
+
+    .segmented-control-3 .segmented-pill {
+      position: absolute;
+      top: 0.28rem;
+      bottom: 0.28rem;
+      right: 0.28rem;
+      width: calc(33.3333% - 0.28rem);
+      background-color: #0F172A;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .segmented-control-3[data-active="first"] .segmented-pill {
+      transform: translateX(0%);
+    }
+
+    .segmented-control-3[data-active="second"] .segmented-pill {
+      transform: translateX(-100%);
+    }
+
+    .segmented-control-3[data-active="third"] .segmented-pill {
+      transform: translateX(-200%);
+    }
+
+    .segmented-btn {
+      position: relative;
+      z-index: 2;
+      transition: color 0.2s ease;
+    }
+
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0F172A;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1E3A8A;
+    }
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0F172A;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-backdrop.is-open .drawer-panel {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 640px) {
+      .drawer-panel {
+        transform: translateX(-100%);
+      }
+      .drawer-backdrop.is-open .drawer-panel {
+        transform: translateX(0);
+      }
+    }
+
+    .toast-banner {
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .toast-banner.is-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-canvas text-navy flex flex-col pb-44 lg:pb-14">
+
+  <!-- رأس الصفحة ومبدل الأوضاع الثلاثة -->
+  <header class="w-full max-w-full pt-5 pb-4 sm:pt-9 sm:pb-7 px-3.5 sm:px-6 studio-reveal">
+    <div class="max-w-6xl mx-auto flex flex-col items-center text-center min-w-0">
+      <div class="w-full flex flex-col items-center justify-center min-w-0">
+        <div class="max-w-full px-1">
+          <h1 class="text-xl sm:text-3xl font-bold tracking-tight text-navy">
+            حاسبة التمويل
+          </h1>
+          <p id="headerSubtitle" class="mt-1 text-xs sm:text-sm font-medium text-muted leading-relaxed">
+            حسبة تمويلية سريعة ومباشرة في شاشة واحدة متناسقة
+          </p>
+        </div>
+      </div>
+
+      <!-- مبدل الأوضاع الثلاثة: الحاسبة المبسطة / الحاسبة المتقدمة / شراء المديونية -->
+      <div
+        id="modeSwitch"
+        role="tablist"
+        aria-label="اختيار نوع الحاسبة"
+        data-active="first"
+        class="segmented-control-3 mt-4 sm:mt-5 w-full max-w-xl"
+      >
+        <div class="segmented-pill"></div>
+        <button
+          type="button"
+          id="tabSimpleBtn"
+          role="tab"
+          aria-selected="true"
+          class="segmented-btn py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-sm font-bold text-white cursor-pointer truncate"
+        >
+          الحاسبة المبسطة
+        </button>
+        <button
+          type="button"
+          id="tabAdvancedBtn"
+          role="tab"
+          aria-selected="false"
+          class="segmented-btn py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-sm font-bold text-navy cursor-pointer truncate"
+        >
+          الحاسبة المتقدمة
+        </button>
+        <button
+          type="button"
+          id="tabBuyoutBtn"
+          role="tab"
+          aria-selected="false"
+          class="segmented-btn py-2.5 px-1.5 sm:px-3 text-[11px] sm:text-sm font-bold text-navy cursor-pointer truncate"
+        >
+          شراء المديونية
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-full px-3.5 sm:px-6 studio-reveal">
+
+    <!-- =================================================================== -->
+    <!-- ١. الحاسبة المبسطة (Unified Financial Studio - Clean Rows)          -->
+    <!-- =================================================================== -->
+    <section id="simpleStudioView" class="max-w-5xl mx-auto min-w-0">
+      <div class="bg-surface rounded-2xl sm:rounded-3xl border border-hairline shadow-studio overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-w-0">
+
+        <!-- الجانب الأيمن (7 أعمدة): صفوف الإدخال النظيفة -->
+        <div class="lg:col-span-7 p-4 sm:p-8 lg:p-9 divide-y divide-hairline min-w-0">
+
+          <!-- ١. الراتب الصافي -->
+          <div class="pb-4 sm:pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+            <div class="min-w-0">
+              <label for="s_salaryInput" class="block text-sm sm:text-base font-bold text-navy">
+                الراتب الصافي
+              </label>
+              <span class="text-[11px] text-muted block">يُحدّث نسبة البنك والحد الأقصى تلقائياً</span>
+            </div>
+            <div class="relative flex items-center w-full sm:w-64 min-w-0">
+              <input
+                type="text"
+                id="s_salaryInput"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="مثال: 12,000"
+                class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/70 focus:bg-surface focus:border-royal focus:ring-3 focus:ring-royal/10 pl-12 pr-3.5 text-base sm:text-lg font-bold text-navy tabular-nums placeholder:text-slate-400 placeholder:font-normal outline-none transition"
+              />
+              <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+            </div>
+          </div>
+
+          <!-- ٢. الالتزامات الشهرية (اختياري) -->
+          <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+            <div class="min-w-0">
+              <label for="s_commitmentsInput" class="block text-sm sm:text-base font-bold text-navy">
+                الالتزامات الشهرية <span class="text-xs font-medium text-muted">(اختياري)</span>
+              </label>
+              <span class="text-[11px] text-muted block">إجمالي الأقساط الشهرية القائمة عليك</span>
+            </div>
+            <div class="relative flex items-center w-full sm:w-64 min-w-0">
+              <input
+                type="text"
+                id="s_commitmentsInput"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="0"
+                class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/70 focus:bg-surface focus:border-royal focus:ring-3 focus:ring-royal/10 pl-12 pr-3.5 text-base sm:text-lg font-bold text-navy tabular-nums placeholder:text-slate-400 placeholder:font-normal outline-none transition"
+              />
+              <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+            </div>
+          </div>
+
+          <!-- ٣. البنك / الجهة التمويلية -->
+          <div class="py-4 sm:py-5 space-y-2.5 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <label for="s_bankSelect" class="block text-sm sm:text-base font-bold text-navy">
+                  البنك / الجهة التمويلية
+                </label>
+                <button
+                  type="button"
+                  id="s_compareBanksBtn"
+                  class="sm:hidden h-8 px-3 rounded-lg border border-hairline bg-surfacesoft hover:bg-slate-200/70 text-navy text-xs font-bold shrink-0 transition cursor-pointer"
+                >
+                  مقارنة البنوك
+                </button>
+              </div>
+              <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                <select
+                  id="s_bankSelect"
+                  class="w-full sm:w-56 min-w-0 h-11 rounded-xl border border-hairline bg-surfacesoft/70 focus:bg-surface focus:border-royal px-3 text-xs sm:text-sm font-bold text-navy outline-none transition cursor-pointer truncate"
+                ></select>
+                <button
+                  type="button"
+                  id="s_compareBanksDesktopBtn"
+                  class="hidden sm:inline-flex items-center justify-center h-11 px-3 rounded-xl border border-hairline bg-surfacesoft hover:bg-slate-200/70 text-navy text-xs font-bold shrink-0 transition cursor-pointer"
+                >
+                  مقارنة
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] min-w-0">
+              <span id="s_bankRateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surfacesoft text-slatebody font-bold max-w-full">
+                نسبة مخصصة (تحكم يدوي بالسلايدر)
+              </span>
+              <span class="text-muted">تحديث تلقائي حسب الراتب</span>
+            </div>
+          </div>
+
+          <!-- ٤. المبلغ المطلوب + زر حد أقصى -->
+          <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+            <div class="min-w-0">
+              <label for="s_amountInput" class="block text-sm sm:text-base font-bold text-navy">
+                المبلغ المطلوب
+              </label>
+              <span id="s_maxHintText" class="text-[11px] text-emeraldaccent font-semibold tabular-nums block"></span>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
+              <div class="relative flex items-center flex-1 sm:w-48 min-w-0">
+                <input
+                  type="text"
+                  id="s_amountInput"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="100,000"
+                  class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/70 focus:bg-surface focus:border-royal focus:ring-3 focus:ring-royal/10 pl-11 pr-3 text-base sm:text-lg font-bold text-navy tabular-nums placeholder:text-slate-400 outline-none transition"
+                />
+                <span class="pointer-events-none absolute left-3 text-xs font-bold text-muted">ر.س</span>
+              </div>
+              <button
+                type="button"
+                id="s_maxAmountBtn"
+                class="h-12 px-3.5 sm:px-4 rounded-xl bg-navy hover:bg-royal active:scale-95 text-white text-xs sm:text-sm font-bold shrink-0 transition cursor-pointer"
+              >
+                حد أقصى
+              </button>
+            </div>
+          </div>
+
+          <!-- ٥. نسبة الربح السنوية + سلايدر + ثابتة/متناقصة + مكافئ APR -->
+          <div class="py-4 sm:py-5 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <label for="s_rateRange" class="text-sm sm:text-base font-bold text-navy">
+                  نسبة الربح السنوية
+                </label>
+                <div class="relative flex items-center w-20 sm:w-24 shrink-0">
+                  <input
+                    type="text"
+                    id="s_rateInput"
+                    inputmode="decimal"
+                    value="3.5"
+                    aria-label="قيمة نسبة الربح السنوية"
+                    class="w-full h-8 rounded-lg border border-navy bg-navy text-white text-center text-xs sm:text-sm font-bold tabular-nums pl-5 pr-1.5 outline-none"
+                  />
+                  <span class="pointer-events-none absolute left-2 text-xs font-bold text-slate-300">%</span>
+                </div>
+              </div>
+              <div id="s_rateTypeSwitch" role="group" data-active="first" class="segmented-control shrink-0">
+                <div class="segmented-pill"></div>
+                <button type="button" id="s_rateFlatBtn" class="segmented-btn px-2.5 sm:px-3 py-1 text-xs font-bold text-navy cursor-pointer">ثابتة</button>
+                <button type="button" id="s_rateReducingBtn" class="segmented-btn px-2.5 sm:px-3 py-1 text-xs font-bold text-muted cursor-pointer">متناقصة</button>
+              </div>
+            </div>
+            <div class="px-1">
+              <input
+                type="range"
+                id="s_rateRange"
+                min="0"
+                max="18"
+                step="0.05"
+                value="3.5"
+                aria-label="شريط نسبة الربح السنوية"
+                class="studio-slider"
+              />
+              <div class="flex justify-between text-[11px] font-medium text-muted mt-1.5 tabular-nums">
+                <span>0%</span>
+                <span>3%</span>
+                <span>6%</span>
+                <span>10%</span>
+                <span>14%</span>
+                <span>18%</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] bg-surfacesoft/80 rounded-xl px-3 py-2 border border-hairline/70 tabular-nums">
+              <span id="s_aprEquivalentText" class="font-semibold text-slatebody">معدل النسبة السنوي (APR) التقديري: ~6.45%</span>
+              <span id="s_totalTermRateText" class="text-muted">إجمالي نسبة المدة: 17.50%</span>
+            </div>
+          </div>
+
+          <!-- ٦. مدة السداد بالأشهر (1-60) + أزرار اختيار سريع -->
+          <div class="py-4 sm:py-5 space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="s_monthsRange" class="text-sm sm:text-base font-bold text-navy">
+                مدة السداد بالأشهر
+              </label>
+              <span id="s_monthsDisplayBadge" class="px-2.5 py-0.5 rounded-lg bg-surfacesoft border border-hairline text-navy text-xs sm:text-sm font-bold tabular-nums">
+                60 شهراً (5 سنوات)
+              </span>
+            </div>
+            <div class="px-1">
+              <input
+                type="range"
+                id="s_monthsRange"
+                min="1"
+                max="60"
+                step="1"
+                value="60"
+                aria-label="مدة السداد بالأشهر"
+                class="studio-slider"
+              />
+            </div>
+            <div id="s_monthsQuickPills" class="grid grid-cols-5 gap-1 sm:gap-1.5 pt-0.5">
+              <button type="button" data-months="12" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[10px] sm:text-[11px] font-bold text-slatebody tabular-nums cursor-pointer transition">12 شهر</button>
+              <button type="button" data-months="24" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[10px] sm:text-[11px] font-bold text-slatebody tabular-nums cursor-pointer transition">24 شهر</button>
+              <button type="button" data-months="36" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[10px] sm:text-[11px] font-bold text-slatebody tabular-nums cursor-pointer transition">36 شهر</button>
+              <button type="button" data-months="48" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[10px] sm:text-[11px] font-bold text-slatebody tabular-nums cursor-pointer transition">48 شهر</button>
+              <button type="button" data-months="60" class="py-1.5 px-1 rounded-lg border border-navy bg-navy text-white text-[10px] sm:text-[11px] font-bold tabular-nums cursor-pointer transition">60 شهر</button>
+            </div>
+          </div>
+
+          <!-- ٧. القسط الشهري (اختياري) -->
+          <div class="pt-4 sm:pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+            <div class="min-w-0">
+              <label for="s_targetInstallmentInput" class="block text-sm sm:text-base font-bold text-navy">
+                القسط الشهري <span class="text-xs font-medium text-muted">(اختياري)</span>
+              </label>
+              <span class="text-[11px] text-muted block">إذا كنت تريد تحديد قسط شهري معين</span>
+            </div>
+            <div class="relative flex items-center w-full sm:w-64 min-w-0">
+              <input
+                type="text"
+                id="s_targetInstallmentInput"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="حدد القسط المناسب لك"
+                class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/70 focus:bg-surface focus:border-royal focus:ring-3 focus:ring-royal/10 pl-16 pr-3.5 text-base font-bold text-navy tabular-nums placeholder:text-slate-400 placeholder:font-normal placeholder:text-xs outline-none transition"
+              />
+              <button
+                type="button"
+                id="s_clearTargetBtn"
+                aria-label="مسح القسط المحدد"
+                class="hidden absolute left-10 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slatebody text-xs font-bold flex items-center justify-center cursor-pointer"
+              >
+                ×
+              </button>
+              <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- الجانب الأيسر (5 أعمدة): بطاقة النتيجة الموحدة -->
+        <div id="s_resultsPanel" class="lg:col-span-5 bg-surfacesoft/75 p-4 sm:p-8 lg:p-9 flex flex-col justify-between space-y-5 min-w-0">
+          <div class="space-y-5 min-w-0">
+
+            <!-- أعلى البطاقة: المبلغ الصافي المودع بخط كبير -->
+            <div class="rounded-2xl bg-surface border border-hairline p-5 sm:p-6 space-y-4 shadow-2xs min-w-0">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="block text-xs font-bold text-muted">المبلغ الصافي المودع في حسابك</span>
+                  <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap">
+                    <strong id="s_netAmountResult" class="text-2xl sm:text-4xl font-bold text-emeraldaccent tabular-nums tracking-tight">
+                      98,850
+                    </strong>
+                    <span class="text-xs sm:text-sm font-bold text-muted">ر.س</span>
+                  </div>
+                </div>
+                <span id="s_statusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-surfacesoft border border-hairline text-slatebody shrink-0">
+                  60 شهراً
+                </span>
+              </div>
+
+              <div class="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="block text-xs text-muted">القسط الشهري المتوقع</span>
+                  <strong id="s_monthlyInstallmentResult" class="text-lg sm:text-2xl font-bold text-navy tabular-nums">0 ر.س</strong>
+                </div>
+                <span id="s_salaryRatioTag" class="hidden px-2.5 py-1 rounded-lg bg-emeraldsoft text-emeraldaccent text-xs font-bold tabular-nums"></span>
+              </div>
+            </div>
+
+            <!-- قائمة التفاصيل المرتبة بخط أصغر -->
+            <div class="rounded-2xl bg-surface border border-hairline divide-y divide-hairline px-4 sm:px-5 text-xs sm:text-sm min-w-0">
+              <div class="py-3.5 flex items-center justify-between gap-2">
+                <span class="text-slatebody font-bold">إجمالي المبلغ المستحق</span>
+                <strong id="s_totalPayableResult" class="font-bold text-navy tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-2">
+                <span class="text-muted font-medium">مبلغ التمويل الأساسي</span>
+                <strong id="s_principalResult" class="font-bold text-slatebody tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-2">
+                <span class="text-muted font-medium">إجمالي الأرباح</span>
+                <strong id="s_totalProfitResult" class="font-bold text-emeraldaccent tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span id="s_adminFeeLabel" class="text-muted font-medium">الرسوم الإدارية (+15% ضريبة)</span>
+                  <button
+                    type="button"
+                    id="s_waiveFeeToggle"
+                    class="px-2 py-0.5 rounded-md border border-slate-300 bg-surfacesoft hover:bg-slate-200/70 text-[11px] font-bold text-slatebody transition cursor-pointer shrink-0"
+                  >
+                    إعفاء
+                  </button>
+                </div>
+                <strong id="s_adminFeeResult" class="font-bold text-navy tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- أزرار الإجراءات السفلية -->
+          <div class="space-y-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="s_openScheduleBtn"
+                class="py-3 px-3 rounded-xl border border-slate-300 bg-surface hover:bg-surfacesoft text-navy font-bold text-xs transition cursor-pointer text-center"
+              >
+                جدول السداد والسداد المبكر
+              </button>
+              <button
+                type="button"
+                id="s_copyBtn"
+                class="py-3 px-3 rounded-xl bg-navy hover:bg-royal text-white font-bold text-xs transition cursor-pointer text-center"
+              >
+                نسخ ملخص الحسبة
+              </button>
+            </div>
+            <button
+              type="button"
+              id="s_goAdvancedBtn"
+              class="w-full py-2 text-center text-xs font-bold text-royal hover:underline cursor-pointer leading-relaxed"
+            >
+              فحص الأهلية التفصيلية والالتزامات المتعددة في الحاسبة المتقدمة ←
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ٢. الحاسبة المتقدمة (Split-Screen 60/40 + SAMA Rules)               -->
+    <!-- =================================================================== -->
+    <section id="advancedStudioView" class="hidden max-w-6xl mx-auto min-w-0">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start min-w-0">
+
+        <!-- الجانب الأيمن (7 أعمدة ~ 60%): المدخلات والضوابط النظامية -->
+        <div class="lg:col-span-7 bg-surface rounded-2xl sm:rounded-3xl border border-hairline shadow-studio p-4 sm:p-8 space-y-6 sm:space-y-7 min-w-0">
+
+          <!-- ١. الدخل والالتزامات النظامية -->
+          <div class="space-y-4 sm:space-y-5 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <h2 class="text-base sm:text-lg font-bold text-navy">١. الدخل والالتزامات النظامية</h2>
+              <div id="a_employmentSwitch" role="group" data-active="first" class="segmented-control w-full sm:w-auto">
+                <div class="segmented-pill"></div>
+                <button type="button" id="a_empEmployedBtn" class="segmented-btn px-2.5 sm:px-3 py-1.5 text-xs font-bold text-navy cursor-pointer truncate">موظف (33.33%)</button>
+                <button type="button" id="a_empRetiredBtn" class="segmented-btn px-2.5 sm:px-3 py-1.5 text-xs font-bold text-muted cursor-pointer truncate">متقاعد (25%)</button>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <label for="a_salaryInput" class="block text-sm font-bold text-navy mb-2">
+                الراتب / المعاش التقاعدي الصافي
+              </label>
+              <div class="relative flex items-center w-full min-w-0">
+                <input
+                  type="text"
+                  id="a_salaryInput"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="مثال: 12,000"
+                  class="w-full min-w-0 h-13 sm:h-14 rounded-2xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal focus:ring-4 focus:ring-royal/10 pl-20 pr-3.5 text-lg sm:text-xl font-bold text-navy tabular-nums placeholder:text-slate-400 placeholder:font-normal outline-none transition"
+                />
+                <button
+                  type="button"
+                  id="a_clearSalaryBtn"
+                  aria-label="مسح الراتب"
+                  class="hidden absolute left-12 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slatebody text-xs font-bold flex items-center justify-center cursor-pointer"
+                >
+                  ×
+                </button>
+                <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+              </div>
+            </div>
+
+            <!-- هل لديك التزامات؟ -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+              <span class="text-sm font-bold text-navy">هل لديك التزامات مالية قائمة؟</span>
+              <div
+                id="a_obligationsSwitch"
+                role="group"
+                data-active="first"
+                class="segmented-control w-full sm:w-auto"
+              >
+                <div class="segmented-pill"></div>
+                <button
+                  type="button"
+                  id="a_obNoBtn"
+                  class="segmented-btn py-2 px-3 text-xs sm:text-sm font-bold text-navy cursor-pointer truncate"
+                >
+                  لا يوجد
+                </button>
+                <button
+                  type="button"
+                  id="a_obYesBtn"
+                  class="segmented-btn py-2 px-3 text-xs sm:text-sm font-bold text-muted cursor-pointer truncate"
+                >
+                  نعم، لدي التزامات
+                </button>
+              </div>
+            </div>
+
+            <!-- تنبيه الإخفاء أو المسح -->
+            <div id="a_switchToNoPrompt" class="smooth-accordion">
+              <div class="smooth-accordion-inner">
+                <div class="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p class="text-xs text-amber-950 font-medium">لديك التزامات مسجلة. هل تود إخفاءها مؤقتاً أم مسحها؟</p>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="a_keepHideBtn" class="px-3 py-1.5 rounded-lg bg-surface border border-amber-300 text-amber-950 text-xs font-bold cursor-pointer">إخفاء مؤقت</button>
+                    <button type="button" id="a_clearHideBtn" class="px-3 py-1.5 rounded-lg bg-amber-800 text-white text-xs font-bold cursor-pointer">مسح القائمة</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- قائمة الالتزامات + زر الإضافة -->
+            <div id="a_obligationsAccordion" class="smooth-accordion">
+              <div class="smooth-accordion-inner">
+                <div class="space-y-2.5 pt-1">
+                  <div id="a_obligationsList" class="space-y-2"></div>
+                  <button
+                    type="button"
+                    id="a_openDrawerBtn"
+                    class="w-full py-3 px-3.5 rounded-xl border border-dashed border-slate-300 hover:border-navy bg-surfacesoft hover:bg-slate-200/50 text-navy font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                  >
+                    <span class="w-5 h-5 rounded-md bg-navy text-white flex items-center justify-center text-sm shrink-0">+</span>
+                    <span>إضافة التزام مالي أو بطاقة ائتمانية</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- مؤشر السقف النظامي المدمج -->
+            <div class="rounded-2xl bg-surfacesoft border border-hairline p-3.5 sm:p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span id="a_dbrDot" class="w-2 h-2 rounded-full bg-emeraldaccent shrink-0"></span>
+                  <span class="text-muted">السقف المعتمد:</span>
+                  <strong id="a_dbrCeilingText" class="text-navy tabular-nums">33.33%</strong>
+                  <span class="text-slate-300">|</span>
+                  <span class="text-muted">الالتزامات:</span>
+                  <strong id="a_dbrUsedText" class="text-navy tabular-nums">0 ر.س</strong>
+                </div>
+                <div>
+                  <span class="text-muted">المتاح للقسط: </span>
+                  <strong id="a_dbrAvailText" class="text-emeraldaccent tabular-nums">0 ر.س</strong>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                <div id="a_dbrBar" class="h-full rounded-full bg-emeraldaccent transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-hairline"></div>
+
+          <!-- ٢. تفاصيل التمويل المطلوب -->
+          <div class="space-y-5 sm:space-y-6 min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-navy">٢. تفاصيل التمويل المطلوب</h2>
+
+            <!-- اختيار البنك السعودي -->
+            <div class="rounded-2xl bg-surfacesoft border border-hairline p-3.5 sm:p-4 space-y-2.5 min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="a_bankSelect" class="text-sm font-bold text-navy">
+                    البنك / الجهة التمويلية
+                  </label>
+                  <button
+                    type="button"
+                    id="a_compareBanksBtn"
+                    class="sm:hidden h-8 px-3 rounded-lg bg-navy text-white text-xs font-bold shrink-0 cursor-pointer"
+                  >
+                    مقارنة البنوك
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                  <select
+                    id="a_bankSelect"
+                    class="w-full sm:w-60 min-w-0 h-11 rounded-xl border border-hairline bg-surface focus:border-royal px-3 text-xs sm:text-sm font-bold text-navy outline-none transition cursor-pointer truncate"
+                  ></select>
+                  <button
+                    type="button"
+                    id="a_compareBanksDesktopBtn"
+                    class="hidden sm:inline-flex items-center justify-center h-11 px-3.5 rounded-xl bg-navy hover:bg-royal text-white text-xs font-bold shrink-0 transition cursor-pointer"
+                  >
+                    مقارنة البنوك
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] min-w-0">
+                <span id="a_bankRateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emeraldsoft text-emeraldaccent font-bold max-w-full">
+                  نسبة مخصصة (تحكم يدوي)
+                </span>
+                <span class="text-muted">تتكيف النسبة تلقائياً مع الراتب الصافي</span>
+              </div>
+            </div>
+
+            <!-- المبلغ المطلوب + الحد الأعلى -->
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                <label for="a_amountInput" class="text-sm font-bold text-navy">مبلغ التمويل المطلوب</label>
+                <span id="a_maxLoanHint" class="text-xs font-semibold text-emeraldaccent tabular-nums"></span>
+              </div>
+              <div class="flex items-center gap-2 w-full min-w-0">
+                <div class="relative flex items-center flex-1 min-w-0">
+                  <input
+                    type="text"
+                    id="a_amountInput"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="100,000"
+                    class="w-full min-w-0 h-13 sm:h-14 rounded-2xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal focus:ring-4 focus:ring-royal/10 pl-11 pr-3.5 text-lg sm:text-xl font-bold text-navy tabular-nums outline-none transition"
+                  />
+                  <span class="pointer-events-none absolute left-3 text-xs font-bold text-muted">ر.س</span>
+                </div>
+                <button
+                  type="button"
+                  id="a_applyMaxBtn"
+                  class="h-13 sm:h-14 px-3.5 sm:px-4 rounded-2xl bg-navy hover:bg-royal active:scale-95 text-white text-xs font-bold shrink-0 transition cursor-pointer"
+                >
+                  الحد الأعلى
+                </button>
+              </div>
+            </div>
+
+            <!-- نسبة الربح + نوعها + مكافئ APR -->
+            <div class="space-y-2.5 min-w-0">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-end">
+                <div class="sm:col-span-6 min-w-0">
+                  <label for="a_rateInput" class="block text-sm font-bold text-navy mb-2">نسبة الربح السنوية (%)</label>
+                  <div class="relative flex items-center w-full min-w-0">
+                    <input
+                      type="text"
+                      id="a_rateInput"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      value="3.5"
+                      class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal pl-10 pr-4 text-base font-bold text-navy tabular-nums outline-none transition"
+                    />
+                    <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">%</span>
+                  </div>
+                </div>
+                <div class="sm:col-span-6 min-w-0">
+                  <span class="block text-xs font-semibold text-muted mb-2">طريقة الاحتساب</span>
+                  <div id="a_rateTypeSwitch" role="group" data-active="first" class="segmented-control w-full h-12">
+                    <div class="segmented-pill"></div>
+                    <button type="button" id="a_rateFlatBtn" class="segmented-btn text-xs font-bold text-navy cursor-pointer truncate">نسبة ثابتة</button>
+                    <button type="button" id="a_rateReducingBtn" class="segmented-btn text-xs font-bold text-muted cursor-pointer truncate">نسبة متناقصة</button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] bg-surfacesoft/80 rounded-xl px-3.5 py-2 border border-hairline/70 tabular-nums">
+                <span id="a_aprEquivalentText" class="font-semibold text-slatebody">معدل النسبة السنوي (APR) التقديري: ~6.45%</span>
+                <span id="a_totalTermRateText" class="text-muted">إجمالي نسبة المدة: 17.50%</span>
+              </div>
+            </div>
+
+            <!-- المدة بالأشهر -->
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <label for="a_monthsInput" class="text-sm font-bold text-navy">مدة التمويل بالأشهر</label>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    id="a_monthsInput"
+                    inputmode="numeric"
+                    value="60"
+                    class="w-16 h-10 rounded-xl border border-hairline bg-surfacesoft text-center text-sm font-bold text-navy tabular-nums outline-none focus:border-royal"
+                  />
+                  <span class="text-xs text-muted">شهر (<strong id="a_yearsText" class="text-navy">5 سنوات</strong>)</span>
+                </div>
+              </div>
+              <input type="range" id="a_monthsRange" min="1" max="60" step="1" value="60" class="studio-slider" />
+              <div id="a_monthsPills" class="grid grid-cols-5 gap-1.5 sm:gap-2 mt-3">
+                <button type="button" data-months="12" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] sm:text-xs font-bold text-slatebody tabular-nums cursor-pointer">12 شهر</button>
+                <button type="button" data-months="24" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] sm:text-xs font-bold text-slatebody tabular-nums cursor-pointer">24 شهر</button>
+                <button type="button" data-months="36" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] sm:text-xs font-bold text-slatebody tabular-nums cursor-pointer">36 شهر</button>
+                <button type="button" data-months="48" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] sm:text-xs font-bold text-slatebody tabular-nums cursor-pointer">48 شهر</button>
+                <button type="button" data-months="60" class="py-1.5 px-1 rounded-lg border border-navy bg-navy text-white text-[11px] sm:text-xs font-bold tabular-nums cursor-pointer">60 شهر</button>
+              </div>
+            </div>
+
+            <!-- قسم قابل للطي: تحديد قسط شهري مستهدف -->
+            <div class="pt-1 min-w-0">
+              <button
+                type="button"
+                id="a_toggleTargetBtn"
+                aria-expanded="false"
+                class="w-full py-3.5 px-4 rounded-xl bg-surfacesoft hover:bg-slate-200/60 border border-hairline flex items-center justify-between text-right transition cursor-pointer gap-2"
+              >
+                <span class="text-xs sm:text-sm font-bold text-navy">تحديد قسط شهري مستهدف (اختياري)</span>
+                <svg id="a_targetChevron" class="w-4 h-4 text-muted transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div id="a_targetAccordion" class="smooth-accordion">
+                <div class="smooth-accordion-inner">
+                  <div class="pt-3.5 space-y-3 min-w-0">
+                    <div class="relative flex items-center w-full min-w-0">
+                      <input
+                        type="text"
+                        id="a_targetInstallmentInput"
+                        inputmode="numeric"
+                        placeholder="أدخل القسط الشهري المستهدف"
+                        class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal pl-12 pr-3.5 text-base font-bold text-navy tabular-nums outline-none"
+                      />
+                      <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+                    </div>
+
+                    <div id="a_targetOptions" class="smooth-accordion">
+                      <div class="smooth-accordion-inner">
+                        <div class="space-y-2 pt-1">
+                          <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="a_targetModeAmountBtn" class="py-2 px-2.5 rounded-xl bg-navy text-white text-xs font-bold cursor-pointer">تعديل مبلغ التمويل</button>
+                            <button type="button" id="a_targetModeMonthsBtn" class="py-2 px-2.5 rounded-xl border border-hairline bg-surfacesoft text-navy text-xs font-bold cursor-pointer">تعديل المدة بالأشهر</button>
+                          </div>
+                          <p id="a_targetFeedback" class="text-xs text-slatebody bg-surfacesoft border border-hairline rounded-xl p-3"></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- الجانب الأيسر (5 أعمدة ~ 40%): لوحة النتائج المثبتة (Sticky) -->
+        <div id="a_resultsPanel" class="lg:col-span-5 lg:sticky lg:top-6 bg-surface rounded-2xl sm:rounded-3xl border border-hairline shadow-studio p-4 sm:p-8 flex flex-col justify-between space-y-5 sm:space-y-6 min-w-0">
+          <div class="space-y-5 sm:space-y-6 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-navy">ملخص الأهلية والنتائج</h2>
+              <span id="a_badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-surfacesoft border border-hairline text-slatebody shrink-0">
+                <span id="a_badgeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="a_badgeText">بانتظار الراتب</span>
+              </span>
+            </div>
+
+            <!-- تنبيه الأهلية أو زر التصحيح للحد الأعلى -->
+            <div id="a_eligibilityBanner" class="hidden rounded-2xl border p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed space-y-2.5">
+              <p id="a_bannerMsg" class="font-medium"></p>
+              <button
+                type="button"
+                id="a_fixMaxBtn"
+                class="hidden px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer"
+              >
+                ضبط المبلغ للحد الأعلى المتاح
+              </button>
+            </div>
+
+            <!-- بطاقة الأرقام الرئيسية -->
+            <div class="rounded-2xl bg-gradient-to-bl from-navy to-royal text-white p-5 sm:p-6 space-y-4">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs text-slate-300">القسط الشهري المتوقع</span>
+                  <span id="a_salaryShareTag" class="hidden px-2 py-0.5 rounded-md bg-white/15 text-[11px] font-bold tabular-nums"></span>
+                </div>
+                <div class="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                  <strong id="a_monthlyInstallment" class="text-3xl sm:text-4xl font-bold tabular-nums">0</strong>
+                  <span class="text-xs sm:text-sm text-slate-300">ر.س / شهرياً</span>
+                </div>
+              </div>
+
+              <div class="border-t border-white/15 pt-3.5 flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-200">المبلغ الصافي المودع</span>
+                <strong id="a_netDisbursed" class="text-lg sm:text-xl font-bold text-emerald-300 tabular-nums">0 ر.س</strong>
+              </div>
+            </div>
+
+            <!-- شريط التوزيع البصري -->
+            <div class="space-y-2">
+              <div class="w-full h-3 rounded-full bg-slate-200/80 overflow-hidden flex gap-0.5 p-0.5">
+                <div id="a_barPrincipal" class="h-full rounded-r-full bg-navy transition-all duration-300" style="width: 100%;"></div>
+                <div id="a_barProfit" class="h-full bg-emeraldaccent transition-all duration-300" style="width: 0%;"></div>
+                <div id="a_barFee" class="h-full rounded-l-full bg-amber-400 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-semibold text-muted tabular-nums">
+                <span>الأصل (<strong id="a_pctPrincipal" class="text-navy">0%</strong>)</span>
+                <span>الأرباح (<strong id="a_pctProfit" class="text-navy">0%</strong>)</span>
+                <span>الرسوم (<strong id="a_pctFee" class="text-navy">0%</strong>)</span>
+              </div>
+            </div>
+
+            <!-- قائمة التفاصيل المرتبة -->
+            <div class="bg-surfacesoft/70 rounded-2xl border border-hairline divide-y divide-hairline px-3.5 sm:px-4 text-xs sm:text-sm">
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-muted shrink-0">الجهة التمويلية</span>
+                <strong id="a_selectedBankLabel" class="font-bold text-navy text-left truncate">نسبة مخصصة (يدوي)</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-muted">مبلغ التمويل الأساسي</span>
+                <strong id="a_principal" class="font-bold text-navy tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-muted">إجمالي الأرباح</span>
+                <strong id="a_totalProfit" class="font-bold text-emeraldaccent tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span id="a_adminFeeLabel" class="text-muted">الرسوم الإدارية (+15% ضريبة)</span>
+                  <button
+                    type="button"
+                    id="a_waiveFeeBtn"
+                    class="px-2 py-0.5 rounded-md border border-slate-300 bg-surface text-[11px] font-bold text-slatebody cursor-pointer shrink-0"
+                  >
+                    إعفاء
+                  </button>
+                </div>
+                <strong id="a_adminFee" class="font-bold text-navy tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-slatebody font-bold">المبلغ الإجمالي المستحق</span>
+                <strong id="a_totalRepayment" class="font-bold text-navy tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- أزرار الإجراءات -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              id="a_openScheduleBtn"
+              class="py-3 px-3 rounded-xl border border-slate-300 bg-surface hover:bg-surfacesoft text-navy font-bold text-xs transition cursor-pointer text-center"
+            >
+              جدول السداد والسداد المبكر
+            </button>
+            <button
+              type="button"
+              id="a_copySummaryBtn"
+              class="py-3 px-3 rounded-xl bg-navy hover:bg-royal text-white font-bold text-xs transition cursor-pointer text-center"
+            >
+              نسخ ملخص الحسبة
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ٣. حاسبة شراء المديونية (Debt Buyout + SAMA Early Settlement)       -->
+    <!-- =================================================================== -->
+    <section id="buyoutStudioView" class="hidden max-w-6xl mx-auto min-w-0">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start min-w-0">
+
+        <!-- الجانب الأيمن (7 أعمدة): مدخلات الراتب والمديونية القائمة والبنك الجديد -->
+        <div class="lg:col-span-7 bg-surface rounded-2xl sm:rounded-3xl border border-hairline shadow-studio p-4 sm:p-8 space-y-6 sm:space-y-7 min-w-0">
+
+          <!-- ١. الدخل والالتزامات الأخرى (غير المديونية المشتراة) -->
+          <div class="space-y-4 sm:space-y-5 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <h2 class="text-base sm:text-lg font-bold text-navy">١. الدخل والالتزامات المستمرة</h2>
+              <div id="b_employmentSwitch" role="group" data-active="first" class="segmented-control w-full sm:w-auto">
+                <div class="segmented-pill"></div>
+                <button type="button" id="b_empEmployedBtn" class="segmented-btn px-2.5 sm:px-3 py-1.5 text-xs font-bold text-navy cursor-pointer truncate">موظف (33.33%)</button>
+                <button type="button" id="b_empRetiredBtn" class="segmented-btn px-2.5 sm:px-3 py-1.5 text-xs font-bold text-muted cursor-pointer truncate">متقاعد (25%)</button>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <label for="b_salaryInput" class="block text-sm font-bold text-navy mb-2">
+                الراتب / المعاش التقاعدي الصافي
+              </label>
+              <div class="relative flex items-center w-full min-w-0">
+                <input
+                  type="text"
+                  id="b_salaryInput"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="مثال: 12,000"
+                  class="w-full min-w-0 h-13 sm:h-14 rounded-2xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal focus:ring-4 focus:ring-royal/10 pl-12 pr-3.5 text-lg sm:text-xl font-bold text-navy tabular-nums placeholder:text-slate-400 placeholder:font-normal outline-none transition"
+                />
+                <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+              </div>
+            </div>
+
+            <!-- التزامات أخرى مستمرة (غير المديونية التي سيتم شراؤها) -->
+            <div class="space-y-2.5 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="block text-sm font-bold text-navy">التزامات أخرى مستمرة <span class="text-xs font-medium text-muted">(اختياري)</span></span>
+                  <span class="text-[11px] text-muted">أضف فقط الالتزامات التي ستبقى عليك (لا تُضف قسط المديونية المراد شراؤها)</span>
+                </div>
+                <button
+                  type="button"
+                  id="b_openDrawerBtn"
+                  class="px-3 py-2 rounded-xl border border-slate-300 bg-surfacesoft hover:bg-slate-200/70 text-navy text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <span>+ إضافة التزام مستمر</span>
+                </button>
+              </div>
+              <div id="b_obligationsList" class="space-y-2"></div>
+            </div>
+
+            <!-- شريط السقف النظامي المتاح -->
+            <div class="rounded-2xl bg-surfacesoft border border-hairline p-3.5 sm:p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emeraldaccent shrink-0"></span>
+                  <span class="text-muted">السقف النظامي:</span>
+                  <strong id="b_dbrCeilingText" class="text-navy tabular-nums">33.33%</strong>
+                  <span class="text-slate-300">|</span>
+                  <span class="text-muted">الالتزامات المستمرة:</span>
+                  <strong id="b_dbrUsedText" class="text-navy tabular-nums">0 ر.س</strong>
+                </div>
+                <div>
+                  <span class="text-muted">المتاح للقسط الجديد: </span>
+                  <strong id="b_dbrAvailText" class="text-emeraldaccent tabular-nums">0 ر.س</strong>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                <div id="b_dbrBar" class="h-full rounded-full bg-emeraldaccent transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-hairline"></div>
+
+          <!-- ٢. بيانات المديونية القائمة لدى البنك الحالي (حساب السداد المبكر تلقائياً) -->
+          <div class="space-y-4 sm:space-y-5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-navy">٢. بيانات المديونية القائمة لدى البنك الحالي</h2>
+              <span class="px-2.5 py-1 rounded-lg bg-emeraldsoft text-emeraldaccent text-[11px] font-bold">
+                تُحسب تلقائياً بقيمة السداد المبكر (SAMA)
+              </span>
+            </div>
+
+            <div class="min-w-0">
+              <label for="b_existingBalanceInput" class="block text-sm font-bold text-navy mb-1.5">
+                إجمالي المبلغ المطلوب في كشف البنك الحالي (شاملاً الأرباح)
+              </label>
+              <span class="block text-[11px] text-muted mb-2">
+                أدخل الرقم الإجمالي الظاهر في تطبيق بنكك الحالي (مثلاً 50,000 ر.س) وسيتم خصم الأرباح غير المستحقة تلقائياً
+              </span>
+              <div class="relative flex items-center w-full min-w-0">
+                <input
+                  type="text"
+                  id="b_existingBalanceInput"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value="50,000"
+                  placeholder="مثال: 50,000"
+                  class="w-full min-w-0 h-13 sm:h-14 rounded-2xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal focus:ring-4 focus:ring-royal/10 pl-12 pr-3.5 text-lg sm:text-xl font-bold text-navy tabular-nums outline-none transition"
+                />
+                <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-w-0">
+              <div class="min-w-0">
+                <label for="b_existingRemMonthsInput" class="block text-xs sm:text-sm font-bold text-navy mb-2">
+                  الأشهر المتبقية في العقد الحالي
+                </label>
+                <div class="relative flex items-center w-full min-w-0">
+                  <input
+                    type="text"
+                    id="b_existingRemMonthsInput"
+                    inputmode="numeric"
+                    value="36"
+                    class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal pl-12 pr-3.5 text-base font-bold text-navy tabular-nums outline-none"
+                  />
+                  <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">شهر</span>
+                </div>
+              </div>
+
+              <div class="min-w-0">
+                <label for="b_existingOldRateInput" class="block text-xs sm:text-sm font-bold text-navy mb-2">
+                  نسبة ربح العقد القديم السنوية (%)
+                </label>
+                <div class="relative flex items-center w-full min-w-0">
+                  <input
+                    type="text"
+                    id="b_existingOldRateInput"
+                    inputmode="decimal"
+                    value="3.25"
+                    class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal pl-10 pr-3.5 text-base font-bold text-navy tabular-nums outline-none"
+                  />
+                  <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- بطاقة تفكيك السداد المبكر الفوري -->
+            <div class="rounded-2xl bg-emeraldsoft/65 border border-emerald-200/80 p-4 space-y-2.5 tabular-nums">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-emerald-950">مبلغ السداد المبكر الفعلي (شيك البنك القديم):</span>
+                <strong id="b_earlySettlementAmount" class="text-base sm:text-lg font-bold text-emeraldaccent">0 ر.س</strong>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-900 pt-1.5 border-t border-emerald-200/70">
+                <span>الأرباح الموفّرة من السداد المبكر: <strong id="b_savedOldProfit" class="font-bold">0 ر.س</strong></span>
+                <span>قسطك القديم: <strong id="b_oldMonthlyInstallment" class="font-bold">0 ر.س/شهر</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-hairline"></div>
+
+          <!-- ٣. بيانات التمويل الجديد لدى البنك الجديد -->
+          <div class="space-y-4 sm:space-y-5 min-w-0">
+            <h2 class="text-base sm:text-lg font-bold text-navy">٣. التمويل الجديد لدى البنك الجديد</h2>
+
+            <!-- اختيار البنك الجديد -->
+            <div class="rounded-2xl bg-surfacesoft border border-hairline p-3.5 sm:p-4 space-y-2.5 min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="b_bankSelect" class="text-sm font-bold text-navy">البنك الجديد المشتري للمديونية</label>
+                  <button
+                    type="button"
+                    id="b_compareBanksBtn"
+                    class="sm:hidden h-8 px-3 rounded-lg bg-navy text-white text-xs font-bold shrink-0 cursor-pointer"
+                  >
+                    مقارنة البنوك
+                  </button>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
+                  <select
+                    id="b_bankSelect"
+                    class="w-full sm:w-60 min-w-0 h-11 rounded-xl border border-hairline bg-surface focus:border-royal px-3 text-xs sm:text-sm font-bold text-navy outline-none transition cursor-pointer truncate"
+                  ></select>
+                  <button
+                    type="button"
+                    id="b_compareBanksDesktopBtn"
+                    class="hidden sm:inline-flex items-center justify-center h-11 px-3.5 rounded-xl bg-navy hover:bg-royal text-white text-xs font-bold shrink-0 transition cursor-pointer"
+                  >
+                    مقارنة البنوك
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                <span id="b_bankRateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emeraldsoft text-emeraldaccent font-bold">
+                  نسبة مخصصة (تحكم يدوي)
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-muted">النسبة السنوية:</span>
+                  <input
+                    type="text"
+                    id="b_newRateInput"
+                    inputmode="decimal"
+                    value="2.35"
+                    class="w-16 h-7 rounded-lg border border-hairline bg-surface text-center text-xs font-bold text-navy tabular-nums outline-none focus:border-royal"
+                  />
+                  <span class="text-muted font-bold">%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- هدف شراء المديونية: سداد المديونية فقط أم الحصول على سيولة إضافية؟ -->
+            <div class="space-y-3 min-w-0">
+              <span class="block text-sm font-bold text-navy">خيار السيولة الإضافية</span>
+              <div id="b_goalSwitch" role="group" data-active="first" class="segmented-control w-full h-12">
+                <div class="segmented-pill"></div>
+                <button type="button" id="b_goalBuyoutOnlyBtn" class="segmented-btn text-xs font-bold text-navy cursor-pointer px-2 truncate">
+                  سداد المديونية فقط (أقل قسط)
+                </button>
+                <button type="button" id="b_goalExtraCashBtn" class="segmented-btn text-xs font-bold text-muted cursor-pointer px-2 truncate">
+                  شراء مديونية + سيولة إضافية في يدك
+                </button>
+              </div>
+
+              <!-- حقل مبلغ التمويل الإجمالي الجديد عند طلب سيولة إضافية -->
+              <div id="b_extraCashAccordion" class="smooth-accordion">
+                <div class="smooth-accordion-inner">
+                  <div class="pt-2 space-y-2 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <label for="b_totalNewLoanInput" class="text-xs sm:text-sm font-bold text-navy">
+                        إجمالي مبلغ التمويل الجديد المطلوب
+                      </label>
+                      <span id="b_maxBuyoutLoanHint" class="text-xs font-semibold text-emeraldaccent tabular-nums"></span>
+                    </div>
+                    <div class="flex items-center gap-2 w-full min-w-0">
+                      <div class="relative flex items-center flex-1 min-w-0">
+                        <input
+                          type="text"
+                          id="b_totalNewLoanInput"
+                          inputmode="numeric"
+                          autocomplete="off"
+                          placeholder="150,000"
+                          class="w-full min-w-0 h-12 rounded-xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal pl-11 pr-3.5 text-base sm:text-lg font-bold text-navy tabular-nums outline-none"
+                        />
+                        <span class="pointer-events-none absolute left-3 text-xs font-bold text-muted">ر.س</span>
+                      </div>
+                      <button
+                        type="button"
+                        id="b_applyMaxBuyoutBtn"
+                        class="h-12 px-3.5 sm:px-4 rounded-xl bg-navy hover:bg-royal text-white text-xs font-bold shrink-0 cursor-pointer transition"
+                      >
+                        الحد الأعلى
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- مدة التمويل الجديد بالأشهر -->
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <label for="b_newMonthsRange" class="text-sm font-bold text-navy">مدة التمويل الجديد بالأشهر</label>
+                <span id="b_newMonthsBadge" class="px-2.5 py-0.5 rounded-lg bg-surfacesoft border border-hairline text-navy text-xs font-bold tabular-nums">
+                  60 شهراً (5 سنوات)
+                </span>
+              </div>
+              <input type="range" id="b_newMonthsRange" min="1" max="60" step="1" value="60" class="studio-slider" />
+              <div id="b_newMonthsPills" class="grid grid-cols-5 gap-1.5 mt-2.5">
+                <button type="button" data-months="12" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] font-bold text-slatebody tabular-nums cursor-pointer">12 شهر</button>
+                <button type="button" data-months="24" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] font-bold text-slatebody tabular-nums cursor-pointer">24 شهر</button>
+                <button type="button" data-months="36" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] font-bold text-slatebody tabular-nums cursor-pointer">36 شهر</button>
+                <button type="button" data-months="48" class="py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] font-bold text-slatebody tabular-nums cursor-pointer">48 شهر</button>
+                <button type="button" data-months="60" class="py-1.5 px-1 rounded-lg border border-navy bg-navy text-white text-[11px] font-bold tabular-nums cursor-pointer">60 شهر</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- الجانب الأيسر (5 أعمدة): لوحة نتائج شراء المديونية + متطلبات النقل -->
+        <div id="b_resultsPanel" class="lg:col-span-5 lg:sticky lg:top-6 bg-surface rounded-2xl sm:rounded-3xl border border-hairline shadow-studio p-4 sm:p-8 flex flex-col justify-between space-y-5 min-w-0">
+          <div class="space-y-5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-navy">ملخص شراء المديونية</h2>
+              <span id="b_badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-surfacesoft border border-hairline text-slatebody shrink-0">
+                <span id="b_badgeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="b_badgeText">بانتظار الراتب</span>
+              </span>
+            </div>
+
+            <!-- تنبيه عدم الأهلية أو نقص المبلغ عن السداد المبكر -->
+            <div id="b_alertBanner" class="hidden rounded-2xl border border-rose-200 bg-rose-50/90 text-rose-950 p-3.5 text-xs leading-relaxed space-y-2">
+              <p id="b_alertMsg" class="font-medium"></p>
+              <button
+                type="button"
+                id="b_fixMaxBannerBtn"
+                class="hidden px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer"
+              >
+                ضبط للحد الأعلى المتاح
+              </button>
+            </div>
+
+            <!-- بطاقة النتائج الرئيسية -->
+            <div class="rounded-2xl bg-gradient-to-bl from-navy to-royal text-white p-5 sm:p-6 space-y-4">
+              <div>
+                <span class="block text-xs text-slate-300">صافي السيولة النقدية المودعة في حسابك</span>
+                <div class="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                  <strong id="b_netCashInHand" class="text-3xl sm:text-4xl font-bold text-emerald-300 tabular-nums">0</strong>
+                  <span class="text-xs sm:text-sm text-slate-300">ر.س كاش في يدك</span>
+                </div>
+              </div>
+
+              <div class="border-t border-white/15 pt-3.5 grid grid-cols-2 gap-3 tabular-nums">
+                <div>
+                  <span class="block text-[11px] text-slate-300">القسط الشهري الجديد</span>
+                  <strong id="b_newMonthlyInstallment" class="text-base sm:text-lg font-bold text-white">0 ر.س</strong>
+                </div>
+                <div>
+                  <span class="block text-[11px] text-slate-300">الفرق عن القسط القديم</span>
+                  <strong id="b_installmentDiffBadge" class="text-base sm:text-lg font-bold text-emerald-300">0 ر.س</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- تفصيل العملية المالية -->
+            <div class="bg-surfacesoft/70 rounded-2xl border border-hairline divide-y divide-hairline px-3.5 sm:px-4 text-xs sm:text-sm">
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-muted">إجمالي التمويل الجديد</span>
+                <strong id="b_totalNewPrincipal" class="font-bold text-navy tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-muted">يُخصم للسداد المبكر (البنك القديم)</span>
+                <strong id="b_deductedBuyout" class="font-bold text-rose-700 tabular-nums shrink-0">- 0 ر.س</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span id="b_adminFeeLabel" class="text-muted">الرسوم الإدارية (+15% ضريبة)</span>
+                  <button
+                    type="button"
+                    id="b_waiveFeeBtn"
+                    class="px-2 py-0.5 rounded-md border border-slate-300 bg-surface text-[11px] font-bold text-slatebody cursor-pointer shrink-0"
+                  >
+                    إعفاء
+                  </button>
+                </div>
+                <strong id="b_newAdminFee" class="font-bold text-navy tabular-nums shrink-0">- 0 ر.س</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-muted">أرباح التمويل الجديد</span>
+                <strong id="b_newTotalProfit" class="font-bold text-emeraldaccent tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+              <div class="py-3 flex items-center justify-between gap-2">
+                <span class="text-slatebody font-bold">إجمالي المستحق للبنك الجديد</span>
+                <strong id="b_newTotalRepayment" class="font-bold text-navy tabular-nums shrink-0">0 ر.س</strong>
+              </div>
+            </div>
+
+            <!-- متطلبات وإجراءات نقل المديونية في البنوك السعودية -->
+            <div class="rounded-2xl border border-hairline bg-surface p-4 space-y-2.5">
+              <h3 class="text-xs font-bold text-navy flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-royal"></span>
+                <span>متطلبات وإجراءات نقل المديونية المعتمدة:</span>
+              </h3>
+              <ul class="space-y-1.5 text-[11px] text-slatebody leading-relaxed list-disc pr-4">
+                <li><strong>خطاب تعريف بالراتب</strong> مصدّق وموجّه للبنك الجديد، و<strong>خطاب تثبيت راتب</strong> بعد صدور الموافقة.</li>
+                <li><strong>خطاب مديونية / كشف حساب سداد مبكر</strong> من البنك الحالي يوضح الرصيد وآيبان السداد (ساري لـ 7–14 يوماً).</li>
+                <li><strong>سجل ائتماني سليم في (سمة)</strong> بدون تعثرات قائمة، وتوافق القسط الجديد مع سقف <strong>33.33%</strong> للموظف أو <strong>25%</strong> للمتقاعد.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- أزرار الإجراءات -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              id="b_openScheduleBtn"
+              class="py-3 px-3 rounded-xl border border-slate-300 bg-surface hover:bg-surfacesoft text-navy font-bold text-xs transition cursor-pointer text-center"
+            >
+              جدول السداد للتمويل الجديد
+            </button>
+            <button
+              type="button"
+              id="b_copySummaryBtn"
+              class="py-3 px-3 rounded-xl bg-navy hover:bg-royal text-white font-bold text-xs transition cursor-pointer text-center"
+            >
+              نسخ ملخص شراء المديونية
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- شريط نتائج عائم للهواتف الذكية -->
+  <div class="lg:hidden fixed bottom-20 sm:bottom-4 inset-x-3 z-30 bg-surface/95 backdrop-blur-md border border-hairline rounded-2xl px-3.5 py-2.5 shadow-floating">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <span id="m_netLabel" class="block text-[10px] font-bold text-muted">الصافي المودع</span>
+        <strong id="m_barNet" class="text-xs sm:text-sm font-bold text-emeraldaccent tabular-nums block truncate">0 ر.س</strong>
+      </div>
+      <div class="text-center min-w-0">
+        <span class="block text-[10px] font-bold text-muted">القسط الشهري</span>
+        <strong id="m_barInstallment" class="text-xs sm:text-sm font-bold text-navy tabular-nums block truncate">0 ر.س</strong>
+      </div>
+      <button
+        type="button"
+        id="m_scrollResultsBtn"
+        class="px-3 py-2 rounded-xl bg-navy text-white text-xs font-bold cursor-pointer shrink-0"
+      >
+        التفاصيل
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- لوحة إدارة الالتزامات المنزلقة (Slide-over Drawer)                    -->
+  <!-- ===================================================================== -->
+  <div
+    id="obligationDrawerBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    class="drawer-backdrop fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-stretch sm:justify-end"
+  >
+    <div class="drawer-panel w-full max-w-full sm:max-w-md bg-surface sm:h-full rounded-t-3xl sm:rounded-none shadow-drawer border-t sm:border-t-0 sm:border-r border-hairline flex flex-col max-h-[88vh] sm:max-h-full overflow-hidden">
+      <div class="sm:hidden pt-3 pb-1 flex justify-center">
+        <div class="w-11 h-1.5 rounded-full bg-slate-200"></div>
+      </div>
+
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-hairline flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="drawerTitle" class="text-base sm:text-lg font-bold text-navy">إضافة التزام شهري</h2>
+          <p class="text-[11px] sm:text-xs text-muted mt-0.5">يُحتسب تلقائياً ضمن ضوابط الاستقطاع (SAMA)</p>
+        </div>
+        <button type="button" id="closeDrawerBtn" aria-label="إغلاق" class="w-9 h-9 rounded-xl border border-hairline bg-surfacesoft text-muted hover:text-navy flex items-center justify-center cursor-pointer shrink-0">
+          ×
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto custom-scroll flex-1 space-y-5 min-w-0">
+        <div>
+          <label class="block text-sm font-bold text-navy mb-2.5">نوع الالتزام</label>
+          <div id="obligationTypeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="min-w-0">
+          <label id="obligationInputLabel" for="obligationAmountInput" class="block text-sm font-bold text-navy mb-2">
+            قيمة القسط الشهري
+          </label>
+          <div class="relative flex items-center w-full min-w-0">
+            <input
+              type="text"
+              id="obligationAmountInput"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="1,500"
+              class="w-full min-w-0 h-12 sm:h-13 rounded-xl border border-hairline bg-surfacesoft/60 focus:bg-surface focus:border-royal pl-12 pr-3.5 text-base sm:text-lg font-bold text-navy tabular-nums outline-none"
+            />
+            <span class="pointer-events-none absolute left-3.5 text-xs font-bold text-muted">ر.س</span>
+          </div>
+          <p id="creditCardCalculatedHint" class="hidden mt-2 text-xs font-medium text-royal bg-indigo-50 border border-indigo-100 rounded-xl p-3 tabular-nums"></p>
+          <p id="drawerErrorMsg" class="hidden mt-2 text-xs font-bold text-rose-600">يرجى إدخال قيمة صحيحة أكبر من الصفر.</p>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 pb-8 sm:pb-6 border-t border-hairline bg-surfacesoft/60 space-y-2.5">
+        <button type="button" id="saveObligationBtn" class="w-full py-3.5 px-4 rounded-xl bg-navy hover:bg-royal text-white font-bold text-sm transition cursor-pointer">
+          حفظ وإغلاق
+        </button>
+        <button type="button" id="saveAndAddAnotherBtn" class="w-full py-3 px-4 rounded-xl border border-hairline bg-surface hover:bg-surfacesoft text-navy font-bold text-xs transition cursor-pointer">
+          حفظ وإضافة التزام آخر
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- لوحة جدول السداد الشهري الكامل + السداد المبكر النظامي (SAMA)         -->
+  <!-- ===================================================================== -->
+  <div
+    id="scheduleDrawerBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="scheduleTitle"
+    class="drawer-backdrop fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-stretch sm:justify-end"
+  >
+    <div class="drawer-panel w-full max-w-full sm:max-w-3xl bg-surface sm:h-full rounded-t-3xl sm:rounded-none shadow-drawer border-t sm:border-t-0 sm:border-r border-hairline flex flex-col max-h-[88vh] sm:max-h-full overflow-hidden">
+      <div class="sm:hidden pt-3 pb-1 flex justify-center">
+        <div class="w-11 h-1.5 rounded-full bg-slate-200"></div>
+      </div>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-hairline flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="scheduleTitle" class="text-base sm:text-lg font-bold text-navy">جدول السداد الشهري والسداد المبكر</h2>
+          <p id="scheduleSubtitle" class="text-[11px] sm:text-xs text-muted mt-0.5 tabular-nums"></p>
+        </div>
+        <button type="button" id="closeScheduleBtn" aria-label="إغلاق" class="w-9 h-9 rounded-xl border border-hairline bg-surfacesoft text-muted hover:text-navy flex items-center justify-center cursor-pointer shrink-0">×</button>
+      </div>
+      <div class="px-4 sm:px-6 py-2.5 bg-emeraldsoft/70 border-b border-emerald-100 text-[11px] font-medium text-emerald-950 leading-relaxed">
+        يُحتسب مبلغ السداد المبكر النظامي وفق ضوابط البنك المركزي السعودي (SAMA): أصل المبلغ المتبقي + أرباح الأشهر الثلاثة التالية كحد أقصى من الرصيد المتناقص.
+      </div>
+      <div class="flex-1 overflow-auto custom-scroll">
+        <table class="w-full text-right border-collapse text-xs sm:text-sm tabular-nums">
+          <thead class="bg-surfacesoft sticky top-0 border-b border-hairline text-[11px] sm:text-xs font-bold text-muted">
+            <tr>
+              <th class="py-3 px-2.5 sm:px-4 whitespace-nowrap">الشهر</th>
+              <th class="py-3 px-2.5 sm:px-4 whitespace-nowrap">القسط</th>
+              <th class="py-3 px-2.5 sm:px-4 whitespace-nowrap">الأصل</th>
+              <th class="py-3 px-2.5 sm:px-4 whitespace-nowrap">الربح</th>
+              <th class="py-3 px-2.5 sm:px-4 whitespace-nowrap">المتبقي</th>
+              <th class="py-3 px-2.5 sm:px-4 whitespace-nowrap text-emeraldaccent">السداد المبكر</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody" class="divide-y divide-hairline text-slatebody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- لوحة مقارنة نسب البنوك السعودية (مرجع بنوكي bonokey.com - 2026)     -->
+  <!-- ===================================================================== -->
+  <div
+    id="banksModalBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="banksModalTitle"
+    class="drawer-backdrop fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-end sm:items-stretch sm:justify-end"
+  >
+    <div class="drawer-panel w-full max-w-full sm:max-w-2xl bg-surface sm:h-full rounded-t-3xl sm:rounded-none shadow-drawer border-t sm:border-t-0 sm:border-r border-hairline flex flex-col max-h-[88vh] sm:max-h-full overflow-hidden">
+      <div class="sm:hidden pt-3 pb-1 flex justify-center">
+        <div class="w-11 h-1.5 rounded-full bg-slate-200"></div>
+      </div>
+      <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-hairline flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="banksModalTitle" class="text-base sm:text-lg font-bold text-navy">مقارنة نسب البنوك السعودية (2026)</h2>
+          <p class="text-[11px] sm:text-xs text-muted mt-0.5">النسب والرسوم المحسوبة لمبلغ التمويل والراتب الحالي — اختر أي جهة فوراً</p>
+        </div>
+        <button type="button" id="closeBanksModalBtn" aria-label="إغلاق" class="w-9 h-9 rounded-xl border border-hairline bg-surfacesoft text-muted hover:text-navy flex items-center justify-center cursor-pointer shrink-0">×</button>
+      </div>
+      <div id="banksComparisonList" class="p-4 sm:p-6 pb-8 sm:pb-6 overflow-y-auto custom-scroll flex-1 space-y-2.5 min-w-0"></div>
+    </div>
+  </div>
+
+  <!-- إشعار التأكيد العائم -->
+  <div id="toastBanner" role="status" class="toast-banner fixed bottom-36 lg:bottom-6 left-1/2 z-50 w-max max-w-[90vw] px-4 py-2.5 rounded-2xl bg-navy text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMsg" class="truncate">تم نسخ ملخص الحسبة</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // الثوابت النظامية للبنك المركزي السعودي (SAMA) والضرائب
+      const EMPLOYEE_PERSONAL_CAP = 1 / 3;
+      const RETIREE_PERSONAL_CAP = 0.25;
+      const CAR_COMPANY_CEILING = 0.45;
+      const MORTGAGE_CEILING = 0.55;
+      const MAX_REGULATORY_MONTHS = 60;
+      const CREDIT_CARD_FACTOR = 0.05;
+      const DEFAULT_ADMIN_FEE_RATE = 0.01;
+      const DEFAULT_ADMIN_FEE_CAP = 5000;
+      const ADMIN_FEE_VAT_RATE = 0.15;
+
+      const OBLIGATION_TYPES = [
+        { id: 'bank', label: 'قسط شخصي', hint: 'يُحتسب ضمن سقف التمويل الشخصي (33.33% موظف / 25% متقاعد)' },
+        { id: 'card', label: 'بطاقة ائتمانية', hint: 'تُحتسب بنسبة 5% من الحد الائتماني الكلي' },
+        { id: 'car', label: 'تمويل سيارة / تأجير', hint: 'يرفع السقف الإجمالي للموظف إلى 45%' },
+        { id: 'finance_co', label: 'تمويل شركات تمويل', hint: 'يرفع السقف الإجمالي للموظف إلى 45%' },
+        { id: 'mortgage', label: 'تمويل عقاري', hint: 'يرفع السقف الإجمالي للموظف إلى 55%' },
+      ];
+
+      // قاعدة بيانات البنوك وشركات التمويل السعودية (مرجع بنوكي bonokey.com - 2026)
+      const SAUDI_BANKS = [
+        {
+          id: 'custom',
+          name: 'نسبة مخصصة (يدوي)',
+          rates: null,
+          feeRate: DEFAULT_ADMIN_FEE_RATE,
+          feeCap: DEFAULT_ADMIN_FEE_CAP,
+          note: 'تحكم حر بالسلايدر أو الإدخال اليدوي',
+        },
+        {
+          id: 'alrajhi',
+          name: 'مصرف الراجحي (Al Rajhi Bank)',
+          rates: { below10k: 2.75, tier10k: 2.25, tier15k: 1.85 },
+          feeRate: 0.01,
+          feeCap: 5000,
+          note: 'تمويل شخصي متوافق مع الشريعة بهامش تنافسي',
+        },
+        {
+          id: 'snb',
+          name: 'البنك الأهلي السعودي (SNB)',
+          rates: { below10k: 2.85, tier10k: 2.35, tier15k: 1.98 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'رسوم إدارية مخفضة 0.5% بحد أقصى 2,500 ر.س',
+        },
+        {
+          id: 'alinma',
+          name: 'مصرف الإنماء (Alinma Bank)',
+          rates: { below10k: 2.90, tier10k: 2.40, tier15k: 2.05 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'تمويل شخصي سريع مع رسوم إدارية 0.5%',
+        },
+        {
+          id: 'riyad',
+          name: 'بنك الرياض (Riyad Bank)',
+          rates: { below10k: 2.98, tier10k: 2.48, tier15k: 2.15 },
+          feeRate: 0.01,
+          feeCap: 5000,
+          note: 'حلول تمويلية مرنة للقطاعين العام والخاص',
+        },
+        {
+          id: 'bsf',
+          name: 'البنك السعودي الفرنسي (BSF)',
+          rates: { below10k: 3.10, tier10k: 2.55, tier15k: 2.20 },
+          feeRate: 0.01,
+          feeCap: 5000,
+          note: 'تمويل شخصي تنافسي مع خيارات تحويل الراتب',
+        },
+        {
+          id: 'sab',
+          name: 'البنك السعودي الأول (SAB)',
+          rates: { below10k: 3.15, tier10k: 2.60, tier15k: 2.25 },
+          feeRate: 0.01,
+          feeCap: 5000,
+          note: 'تمويل شخصي بتورق إسلامي وموافقة رقمية',
+        },
+        {
+          id: 'anb',
+          name: 'البنك العربي الوطني (ANB)',
+          rates: { below10k: 3.20, tier10k: 2.65, tier15k: 2.30 },
+          feeRate: 0.01,
+          feeCap: 5000,
+          note: 'تمويل شخصي مرن حتى 60 شهراً',
+        },
+        {
+          id: 'saib',
+          name: 'البنك السعودي للاستثمار (SAIB)',
+          rates: { below10k: 3.05, tier10k: 2.49, tier15k: 2.12 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'رسوم إدارية 0.5% بحد أقصى 2,500 ر.س',
+        },
+        {
+          id: 'albilad',
+          name: 'بنك البلاد (Bank Albilad)',
+          rates: { below10k: 3.25, tier10k: 2.70, tier15k: 2.35 },
+          feeRate: 0.01,
+          feeCap: 5000,
+          note: 'منتجات تمويل شخصي متوافقة مع الضوابط الشرعية',
+        },
+        {
+          id: 'aljazira',
+          name: 'بنك الجزيرة (Bank AlJazira)',
+          rates: { below10k: 3.35, tier10k: 2.80, tier15k: 2.45 },
+          feeRate: 0.01,
+          feeCap: 5000,
+          note: 'تمويل شخصي بمرونة في السداد والتحويل',
+        },
+        {
+          id: 'gib',
+          name: 'بنك الخليج الدولي - ميم (Meem)',
+          rates: { below10k: 3.10, tier10k: 2.55, tier15k: 2.22 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'تمويل رقمي مرن برسوم إدارية مخفضة 0.5%',
+        },
+        {
+          id: 'stcbank',
+          name: 'بنك STC الرقمي (STC Bank)',
+          rates: { below10k: 3.25, tier10k: 2.75, tier15k: 2.40 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'تمويل رقمي فوري برسوم إدارية 0.5% بحد أقصى 2,500 ر.س',
+        },
+        {
+          id: 'd360',
+          name: 'بنك D360 الرقمي (D360 Bank)',
+          rates: { below10k: 3.45, tier10k: 2.95, tier15k: 2.60 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'تمويل شخصي رقمي بدون رسوم خفية',
+        },
+        {
+          id: 'tasheel',
+          name: 'تسهيل للتمويل (Tasheel)',
+          rates: { below10k: 6.50, tier10k: 5.50, tier15k: 4.75 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'تمويل شخصي مرن بدون اشتراط تحويل الراتب',
+        },
+        {
+          id: 'kwara',
+          name: 'كوارا للتمويل (Kwara)',
+          rates: { below10k: 6.20, tier10k: 5.25, tier15k: 4.50 },
+          feeRate: 0.005,
+          feeCap: 2500,
+          note: 'حلول تمويل شخصي رقمية سريعة',
+        },
+      ];
+
+      // الحالة الموحدة للتطبيق (Single Source of Truth)
+      const state = {
+        mode: 'simple',
+        employmentType: 'employed',
+        selectedBankId: 'custom',
+        isManualRateOverride: false,
+        netSalary: 0,
+        simpleCommitments: 0,
+        hasObligations: false,
+        obligations: [],
+        editingId: null,
+        selectedDrawerType: 'bank',
+
+        loanAmount: 100000,
+        annualRate: 3.5,
+        rateType: 'flat',
+        months: 60,
+
+        targetSectionOpen: false,
+        targetInstallment: 0,
+        targetMode: 'amount',
+        waiveAdminFee: false,
+
+        // حالة حاسبة شراء المديونية
+        buyoutExistingBalance: 50000,
+        buyoutRemMonths: 36,
+        buyoutOldRate: 3.25,
+        buyoutGoal: 'buyout_only',
+        buyoutTotalNewLoan: 50000,
+        buyoutNewMonths: 60,
+        buyoutNewRate: 2.35,
+      };
+
+      const el = {
+        headerSubtitle: document.getElementById('headerSubtitle'),
+        modeSwitch: document.getElementById('modeSwitch'),
+        tabSimpleBtn: document.getElementById('tabSimpleBtn'),
+        tabAdvancedBtn: document.getElementById('tabAdvancedBtn'),
+        tabBuyoutBtn: document.getElementById('tabBuyoutBtn'),
+        simpleStudioView: document.getElementById('simpleStudioView'),
+        advancedStudioView: document.getElementById('advancedStudioView'),
+        buyoutStudioView: document.getElementById('buyoutStudioView'),
+
+        // الحاسبة المبسطة
+        s_salaryInput: document.getElementById('s_salaryInput'),
+        s_commitmentsInput: document.getElementById('s_commitmentsInput'),
+        s_bankSelect: document.getElementById('s_bankSelect'),
+        s_compareBanksBtn: document.getElementById('s_compareBanksBtn'),
+        s_compareBanksDesktopBtn: document.getElementById('s_compareBanksDesktopBtn'),
+        s_bankRateBadge: document.getElementById('s_bankRateBadge'),
+        s_amountInput: document.getElementById('s_amountInput'),
+        s_maxAmountBtn: document.getElementById('s_maxAmountBtn'),
+        s_maxHintText: document.getElementById('s_maxHintText'),
+        s_rateInput: document.getElementById('s_rateInput'),
+        s_rateRange: document.getElementById('s_rateRange'),
+        s_rateTypeSwitch: document.getElementById('s_rateTypeSwitch'),
+        s_rateFlatBtn: document.getElementById('s_rateFlatBtn'),
+        s_rateReducingBtn: document.getElementById('s_rateReducingBtn'),
+        s_aprEquivalentText: document.getElementById('s_aprEquivalentText'),
+        s_totalTermRateText: document.getElementById('s_totalTermRateText'),
+        s_monthsRange: document.getElementById('s_monthsRange'),
+        s_monthsDisplayBadge: document.getElementById('s_monthsDisplayBadge'),
+        s_monthsQuickPills: document.getElementById('s_monthsQuickPills'),
+        s_targetInstallmentInput: document.getElementById('s_targetInstallmentInput'),
+        s_clearTargetBtn: document.getElementById('s_clearTargetBtn'),
+        s_resultsPanel: document.getElementById('s_resultsPanel'),
+        s_netAmountResult: document.getElementById('s_netAmountResult'),
+        s_statusPill: document.getElementById('s_statusPill'),
+        s_salaryRatioTag: document.getElementById('s_salaryRatioTag'),
+        s_monthlyInstallmentResult: document.getElementById('s_monthlyInstallmentResult'),
+        s_totalPayableResult: document.getElementById('s_totalPayableResult'),
+        s_totalProfitResult: document.getElementById('s_totalProfitResult'),
+        s_adminFeeLabel: document.getElementById('s_adminFeeLabel'),
+        s_waiveFeeToggle: document.getElementById('s_waiveFeeToggle'),
+        s_adminFeeResult: document.getElementById('s_adminFeeResult'),
+        s_principalResult: document.getElementById('s_principalResult'),
+        s_openScheduleBtn: document.getElementById('s_openScheduleBtn'),
+        s_copyBtn: document.getElementById('s_copyBtn'),
+        s_goAdvancedBtn: document.getElementById('s_goAdvancedBtn'),
+
+        // الحاسبة المتقدمة
+        a_employmentSwitch: document.getElementById('a_employmentSwitch'),
+        a_empEmployedBtn: document.getElementById('a_empEmployedBtn'),
+        a_empRetiredBtn: document.getElementById('a_empRetiredBtn'),
+        a_salaryInput: document.getElementById('a_salaryInput'),
+        a_clearSalaryBtn: document.getElementById('a_clearSalaryBtn'),
+        a_obligationsSwitch: document.getElementById('a_obligationsSwitch'),
+        a_obNoBtn: document.getElementById('a_obNoBtn'),
+        a_obYesBtn: document.getElementById('a_obYesBtn'),
+        a_switchToNoPrompt: document.getElementById('a_switchToNoPrompt'),
+        a_keepHideBtn: document.getElementById('a_keepHideBtn'),
+        a_clearHideBtn: document.getElementById('a_clearHideBtn'),
+        a_obligationsAccordion: document.getElementById('a_obligationsAccordion'),
+        a_obligationsList: document.getElementById('a_obligationsList'),
+        a_openDrawerBtn: document.getElementById('a_openDrawerBtn'),
+        a_dbrDot: document.getElementById('a_dbrDot'),
+        a_dbrCeilingText: document.getElementById('a_dbrCeilingText'),
+        a_dbrUsedText: document.getElementById('a_dbrUsedText'),
+        a_dbrAvailText: document.getElementById('a_dbrAvailText'),
+        a_dbrBar: document.getElementById('a_dbrBar'),
+
+        a_bankSelect: document.getElementById('a_bankSelect'),
+        a_compareBanksBtn: document.getElementById('a_compareBanksBtn'),
+        a_compareBanksDesktopBtn: document.getElementById('a_compareBanksDesktopBtn'),
+        a_bankRateBadge: document.getElementById('a_bankRateBadge'),
+        a_selectedBankLabel: document.getElementById('a_selectedBankLabel'),
+        a_amountInput: document.getElementById('a_amountInput'),
+        a_maxLoanHint: document.getElementById('a_maxLoanHint'),
+        a_applyMaxBtn: document.getElementById('a_applyMaxBtn'),
+        a_rateInput: document.getElementById('a_rateInput'),
+        a_rateTypeSwitch: document.getElementById('a_rateTypeSwitch'),
+        a_rateFlatBtn: document.getElementById('a_rateFlatBtn'),
+        a_rateReducingBtn: document.getElementById('a_rateReducingBtn'),
+        a_aprEquivalentText: document.getElementById('a_aprEquivalentText'),
+        a_totalTermRateText: document.getElementById('a_totalTermRateText'),
+        a_monthsInput: document.getElementById('a_monthsInput'),
+        a_monthsRange: document.getElementById('a_monthsRange'),
+        a_yearsText: document.getElementById('a_yearsText'),
+        a_monthsPills: document.getElementById('a_monthsPills'),
+
+        a_toggleTargetBtn: document.getElementById('a_toggleTargetBtn'),
+        a_targetChevron: document.getElementById('a_targetChevron'),
+        a_targetAccordion: document.getElementById('a_targetAccordion'),
+        a_targetInstallmentInput: document.getElementById('a_targetInstallmentInput'),
+        a_targetOptions: document.getElementById('a_targetOptions'),
+        a_targetModeAmountBtn: document.getElementById('a_targetModeAmountBtn'),
+        a_targetModeMonthsBtn: document.getElementById('a_targetModeMonthsBtn'),
+        a_targetFeedback: document.getElementById('a_targetFeedback'),
+
+        a_resultsPanel: document.getElementById('a_resultsPanel'),
+        a_badge: document.getElementById('a_badge'),
+        a_badgeDot: document.getElementById('a_badgeDot'),
+        a_badgeText: document.getElementById('a_badgeText'),
+        a_eligibilityBanner: document.getElementById('a_eligibilityBanner'),
+        a_bannerMsg: document.getElementById('a_bannerMsg'),
+        a_fixMaxBtn: document.getElementById('a_fixMaxBtn'),
+        a_salaryShareTag: document.getElementById('a_salaryShareTag'),
+        a_monthlyInstallment: document.getElementById('a_monthlyInstallment'),
+        a_netDisbursed: document.getElementById('a_netDisbursed'),
+        a_barPrincipal: document.getElementById('a_barPrincipal'),
+        a_barProfit: document.getElementById('a_barProfit'),
+        a_barFee: document.getElementById('a_barFee'),
+        a_pctPrincipal: document.getElementById('a_pctPrincipal'),
+        a_pctProfit: document.getElementById('a_pctProfit'),
+        a_pctFee: document.getElementById('a_pctFee'),
+        a_principal: document.getElementById('a_principal'),
+        a_totalProfit: document.getElementById('a_totalProfit'),
+        a_adminFeeLabel: document.getElementById('a_adminFeeLabel'),
+        a_waiveFeeBtn: document.getElementById('a_waiveFeeBtn'),
+        a_adminFee: document.getElementById('a_adminFee'),
+        a_totalRepayment: document.getElementById('a_totalRepayment'),
+        a_openScheduleBtn: document.getElementById('a_openScheduleBtn'),
+        a_copySummaryBtn: document.getElementById('a_copySummaryBtn'),
+
+        // حاسبة شراء المديونية
+        b_employmentSwitch: document.getElementById('b_employmentSwitch'),
+        b_empEmployedBtn: document.getElementById('b_empEmployedBtn'),
+        b_empRetiredBtn: document.getElementById('b_empRetiredBtn'),
+        b_salaryInput: document.getElementById('b_salaryInput'),
+        b_openDrawerBtn: document.getElementById('b_openDrawerBtn'),
+        b_obligationsList: document.getElementById('b_obligationsList'),
+        b_dbrCeilingText: document.getElementById('b_dbrCeilingText'),
+        b_dbrUsedText: document.getElementById('b_dbrUsedText'),
+        b_dbrAvailText: document.getElementById('b_dbrAvailText'),
+        b_dbrBar: document.getElementById('b_dbrBar'),
+
+        b_existingBalanceInput: document.getElementById('b_existingBalanceInput'),
+        b_existingRemMonthsInput: document.getElementById('b_existingRemMonthsInput'),
+        b_existingOldRateInput: document.getElementById('b_existingOldRateInput'),
+        b_earlySettlementAmount: document.getElementById('b_earlySettlementAmount'),
+        b_savedOldProfit: document.getElementById('b_savedOldProfit'),
+        b_oldMonthlyInstallment: document.getElementById('b_oldMonthlyInstallment'),
+
+        b_bankSelect: document.getElementById('b_bankSelect'),
+        b_compareBanksBtn: document.getElementById('b_compareBanksBtn'),
+        b_compareBanksDesktopBtn: document.getElementById('b_compareBanksDesktopBtn'),
+        b_bankRateBadge: document.getElementById('b_bankRateBadge'),
+        b_newRateInput: document.getElementById('b_newRateInput'),
+        b_goalSwitch: document.getElementById('b_goalSwitch'),
+        b_goalBuyoutOnlyBtn: document.getElementById('b_goalBuyoutOnlyBtn'),
+        b_goalExtraCashBtn: document.getElementById('b_goalExtraCashBtn'),
+        b_extraCashAccordion: document.getElementById('b_extraCashAccordion'),
+        b_maxBuyoutLoanHint: document.getElementById('b_maxBuyoutLoanHint'),
+        b_totalNewLoanInput: document.getElementById('b_totalNewLoanInput'),
+        b_applyMaxBuyoutBtn: document.getElementById('b_applyMaxBuyoutBtn'),
+        b_newMonthsRange: document.getElementById('b_newMonthsRange'),
+        b_newMonthsBadge: document.getElementById('b_newMonthsBadge'),
+        b_newMonthsPills: document.getElementById('b_newMonthsPills'),
+
+        b_resultsPanel: document.getElementById('b_resultsPanel'),
+        b_badge: document.getElementById('b_badge'),
+        b_badgeDot: document.getElementById('b_badgeDot'),
+        b_badgeText: document.getElementById('b_badgeText'),
+        b_alertBanner: document.getElementById('b_alertBanner'),
+        b_alertMsg: document.getElementById('b_alertMsg'),
+        b_fixMaxBannerBtn: document.getElementById('b_fixMaxBannerBtn'),
+        b_netCashInHand: document.getElementById('b_netCashInHand'),
+        b_newMonthlyInstallment: document.getElementById('b_newMonthlyInstallment'),
+        b_installmentDiffBadge: document.getElementById('b_installmentDiffBadge'),
+        b_totalNewPrincipal: document.getElementById('b_totalNewPrincipal'),
+        b_deductedBuyout: document.getElementById('b_deductedBuyout'),
+        b_adminFeeLabel: document.getElementById('b_adminFeeLabel'),
+        b_waiveFeeBtn: document.getElementById('b_waiveFeeBtn'),
+        b_newAdminFee: document.getElementById('b_newAdminFee'),
+        b_newTotalProfit: document.getElementById('b_newTotalProfit'),
+        b_newTotalRepayment: document.getElementById('b_newTotalRepayment'),
+        b_openScheduleBtn: document.getElementById('b_openScheduleBtn'),
+        b_copySummaryBtn: document.getElementById('b_copySummaryBtn'),
+
+        // الجوال + النوافذ المنزلقة
+        m_netLabel: document.getElementById('m_netLabel'),
+        m_barNet: document.getElementById('m_barNet'),
+        m_barInstallment: document.getElementById('m_barInstallment'),
+        m_scrollResultsBtn: document.getElementById('m_scrollResultsBtn'),
+
+        banksModalBackdrop: document.getElementById('banksModalBackdrop'),
+        closeBanksModalBtn: document.getElementById('closeBanksModalBtn'),
+        banksComparisonList: document.getElementById('banksComparisonList'),
+
+        drawerBackdrop: document.getElementById('obligationDrawerBackdrop'),
+        drawerTitle: document.getElementById('drawerTitle'),
+        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+        obligationTypeGrid: document.getElementById('obligationTypeGrid'),
+        obligationInputLabel: document.getElementById('obligationInputLabel'),
+        obligationAmountInput: document.getElementById('obligationAmountInput'),
+        creditCardCalculatedHint: document.getElementById('creditCardCalculatedHint'),
+        drawerErrorMsg: document.getElementById('drawerErrorMsg'),
+        saveObligationBtn: document.getElementById('saveObligationBtn'),
+        saveAndAddAnotherBtn: document.getElementById('saveAndAddAnotherBtn'),
+
+        scheduleDrawerBackdrop: document.getElementById('scheduleDrawerBackdrop'),
+        scheduleSubtitle: document.getElementById('scheduleSubtitle'),
+        closeScheduleBtn: document.getElementById('closeScheduleBtn'),
+        scheduleTableBody: document.getElementById('scheduleTableBody'),
+
+        toastBanner: document.getElementById('toastBanner'),
+        toastDot: document.getElementById('toastDot'),
+        toastMsg: document.getElementById('toastMsg'),
+      };
+
+      // أدوات تحويل الأرقام العربية الهندية وتنسيق العملات
+      function normalizeDigits(str) {
+        if (str === null || str === undefined) return '';
+        const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+        const easternArabic = '۰۱۲۳۴۵۶۷۸۹';
+        return String(str)
+          .replace(/[٠-٩]/g, (d) => String(arabicIndic.indexOf(d)))
+          .replace(/[۰-۹]/g, (d) => String(easternArabic.indexOf(d)));
+      }
+
+      function parseCleanInt(raw) {
+        const cleaned = normalizeDigits(raw).replace(/[^\d]/g, '');
+        if (!cleaned) return 0;
+        const val = parseInt(cleaned, 10);
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      }
+
+      function parseCleanFloat(raw) {
+        const cleaned = normalizeDigits(raw).replace(/[،,]/g, '.').replace(/[^\d.]/g, '');
+        if (!cleaned) return 0;
+        const parts = cleaned.split('.');
+        const normalized = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+        const val = parseFloat(normalized);
+        return Number.isFinite(val) && val >= 0 ? val : 0;
+      }
+
+      function formatCommas(num) {
+        if (!num || num <= 0) return '';
+        return Math.round(num).toLocaleString('en-US');
+      }
+
+      function formatSAR(num) {
+        const safe = Number.isFinite(num) && num > 0 ? Math.round(num) : 0;
+        return safe.toLocaleString('en-US') + ' ر.س';
+      }
+
+      function formatExactNum(num) {
+        const safe = Number.isFinite(num) && num > 0 ? num : 0;
+        return safe.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+
+      function formatMonthsLabel(months) {
+        const years = months / 12;
+        const yText =
+          months === 12
+            ? 'سنة واحدة'
+            : months === 24
+            ? 'سنتان'
+            : months % 12 === 0
+            ? `${years} سنوات`
+            : `${years.toFixed(1)} سنة`;
+        return `${months} شهراً (${yText})`;
+      }
+
+      // معادلات التحويل بين النسبة الثابتة والمتناقصة (APR)
+      function solveReducingRateFromFlat(flatRatePct, months) {
+        const n = Math.max(1, Math.round(months) || 1);
+        const rFlat = Math.max(0, flatRatePct) / 100;
+        if (rFlat === 0) return 0;
+        if (n === 1) return flatRatePct;
+
+        const targetPMT = (1 + rFlat * (n / 12)) / n;
+        let low = 0;
+        let high = 2.0;
+        for (let i = 0; i < 60; i++) {
+          const mid = (low + high) / 2;
+          const rm = mid / 12;
+          const factor = Math.pow(1 + rm, n);
+          const denom = factor - 1;
+          const pmt = denom > 0 ? (rm * factor) / denom : 1 / n;
+          if (pmt < targetPMT) {
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        return ((low + high) / 2) * 100;
+      }
+
+      function computeFlatRateFromReducing(reducingRatePct, months) {
+        const n = Math.max(1, Math.round(months) || 1);
+        const rRed = Math.max(0, reducingRatePct) / 100;
+        if (rRed === 0) return 0;
+        const rm = rRed / 12;
+        const factor = Math.pow(1 + rm, n);
+        const denom = factor - 1;
+        const pmt = denom > 0 ? (rm * factor) / denom : 1 / n;
+        const totalProfitRatio = Math.max(0, pmt * n - 1);
+        return (totalProfitRatio / (n / 12)) * 100;
+      }
+
+      // إدارة البنوك والتسعير الصامت حسب شريحة الراتب
+      function resolveBankRateForSalary(bank, salary) {
+        if (!bank || !bank.rates) return null;
+        const safeSalary = Math.max(0, Number(salary) || 0);
+        if (safeSalary >= 15000) return bank.rates.tier15k;
+        if (safeSalary >= 10000) return bank.rates.tier10k;
+        return bank.rates.below10k;
+      }
+
+      function getActiveBank() {
+        return SAUDI_BANKS.find((b) => b.id === state.selectedBankId) || SAUDI_BANKS[0];
+      }
+
+      function populateBankSelectors() {
+        const optionsHtml = SAUDI_BANKS.map((bank) => {
+          if (!bank.rates) {
+            return `<option value="${bank.id}">${bank.name}</option>`;
+          }
+          const activeRate = resolveBankRateForSalary(bank, state.netSalary);
+          return `<option value="${bank.id}">${bank.name} — ${activeRate.toFixed(2)}%</option>`;
+        }).join('');
+
+        el.s_bankSelect.innerHTML = optionsHtml;
+        el.a_bankSelect.innerHTML = optionsHtml;
+        el.b_bankSelect.innerHTML = optionsHtml;
+        el.s_bankSelect.value = state.selectedBankId;
+        el.a_bankSelect.value = state.selectedBankId;
+        el.b_bankSelect.value = state.selectedBankId;
+      }
+
+      function syncBankBadgesUI() {
+        const bank = getActiveBank();
+        const feePctText = `${(bank.feeRate * 100).toFixed(bank.feeRate === 0.005 ? 1 : 0)}%`;
+        const feeCapWithVat = Math.round(bank.feeCap * (1 + ADMIN_FEE_VAT_RATE));
+        const feeCapText = formatCommas(feeCapWithVat);
+
+        el.s_adminFeeLabel.textContent = `الرسوم الإدارية (${feePctText} + 15% ضريبة بحد ${feeCapText} ر.س)`;
+        el.a_adminFeeLabel.textContent = `الرسوم الإدارية (${feePctText} + 15% ضريبة)`;
+        el.b_adminFeeLabel.textContent = `الرسوم الإدارية (${feePctText} + 15% ضريبة)`;
+
+        el.a_selectedBankLabel.textContent =
+          bank.id === 'custom'
+            ? 'نسبة مخصصة (يدوي)'
+            : state.isManualRateOverride
+            ? `${bank.name} (نسبة معدّلة)`
+            : bank.name;
+
+        let badgeText = '';
+        let badgeClass = '';
+
+        if (bank.id === 'custom' || !bank.rates) {
+          badgeText = 'نسبة مخصصة (تحكم يدوي بالسلايدر)';
+          badgeClass = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surfacesoft text-slatebody font-bold';
+        } else if (state.isManualRateOverride) {
+          badgeText = `${bank.name} — (نسبة معدّلة يدوياً: ${state.annualRate}%)`;
+          badgeClass = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-bold';
+        } else {
+          const activeRate = resolveBankRateForSalary(bank, state.netSalary);
+          badgeText = `نسبة ${bank.name}: ${activeRate.toFixed(2)}% سنوياً | رسوم ${feePctText}`;
+          badgeClass = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emeraldsoft text-emeraldaccent font-bold';
+        }
+
+        el.s_bankRateBadge.textContent = badgeText;
+        el.s_bankRateBadge.className = badgeClass;
+        el.a_bankRateBadge.textContent = badgeText;
+        el.a_bankRateBadge.className = badgeClass;
+        el.b_bankRateBadge.textContent = badgeText;
+        el.b_bankRateBadge.className = badgeClass;
+      }
+
+      function applySilentSalaryTierRate() {
+        populateBankSelectors();
+        const bank = getActiveBank();
+        if (!bank || !bank.rates || state.isManualRateOverride) {
+          syncBankBadgesUI();
+          return;
+        }
+
+        const tierRate = resolveBankRateForSalary(bank, state.netSalary);
+        if (tierRate !== null) {
+          const finalRate =
+            state.rateType === 'reducing'
+              ? Number(solveReducingRateFromFlat(tierRate, state.months).toFixed(2))
+              : tierRate;
+          state.annualRate = finalRate;
+          state.buyoutNewRate = tierRate;
+          el.s_rateRange.value = Math.min(18, Math.max(0, finalRate));
+          el.s_rateInput.value = finalRate;
+          el.a_rateInput.value = finalRate;
+          el.b_newRateInput.value = tierRate;
+        }
+        syncBankBadgesUI();
+      }
+
+      function selectBank(bankId, autoApplyRate = true) {
+        const bank = SAUDI_BANKS.find((b) => b.id === bankId) || SAUDI_BANKS[0];
+        state.selectedBankId = bank.id;
+        el.s_bankSelect.value = bank.id;
+        el.a_bankSelect.value = bank.id;
+        el.b_bankSelect.value = bank.id;
+
+        if (bank.id === 'custom' || !bank.rates) {
+          state.isManualRateOverride = false;
+        } else if (autoApplyRate) {
+          state.isManualRateOverride = false;
+          const resolvedFlatRate = resolveBankRateForSalary(bank, state.netSalary);
+          state.annualRate = resolvedFlatRate;
+          state.buyoutNewRate = resolvedFlatRate;
+          setRateType('flat', false);
+
+          el.s_rateRange.value = Math.min(18, Math.max(0, resolvedFlatRate));
+          el.s_rateInput.value = resolvedFlatRate;
+          el.a_rateInput.value = resolvedFlatRate;
+          el.b_newRateInput.value = resolvedFlatRate;
+        }
+
+        syncBankBadgesUI();
+        recalculateAll();
+      }
+
+      function markManualRateEdit() {
+        if (state.selectedBankId !== 'custom') {
+          state.isManualRateOverride = true;
+        }
+        syncBankBadgesUI();
+      }
+
+      function getObligationMonthlyCharge(item) {
+        const raw = Math.max(0, Number(item.amount) || 0);
+        return item.type === 'card' ? raw * CREDIT_CARD_FACTOR : raw;
+      }
+
+      // محرك الضوابط النظامية للبنك المركزي السعودي (SAMA)
+      function computeRegulatoryMetrics() {
+        const salary = Math.max(0, state.netSalary);
+        const isRetired = (state.mode === 'advanced' || state.mode === 'buyout') && state.employmentType === 'retired';
+        const basePersonalCap = isRetired ? RETIREE_PERSONAL_CAP : EMPLOYEE_PERSONAL_CAP;
+
+        if (state.mode === 'simple') {
+          const commits = Math.max(0, state.simpleCommitments);
+          const personalCapAmount = salary * EMPLOYEE_PERSONAL_CAP;
+          const maxAvailableInstallment = Math.max(0, personalCapAmount - commits);
+          return {
+            salary,
+            totalCommitments: commits,
+            bankPersonalCommitments: commits,
+            appliedCeilingRatio: EMPLOYEE_PERSONAL_CAP,
+            basePersonalCap: EMPLOYEE_PERSONAL_CAP,
+            totalCeilingAmount: personalCapAmount,
+            personalCapAmount,
+            maxAvailableInstallment,
+          };
+        }
+
+        const activeItems = state.mode === 'buyout' || state.hasObligations ? state.obligations : [];
+        let totalCommitments = 0;
+        let bankPersonalCommitments = 0;
+        let hasCarOrCompany = false;
+        let hasMortgage = false;
+
+        activeItems.forEach((item) => {
+          const charge = getObligationMonthlyCharge(item);
+          totalCommitments += charge;
+          if (item.type === 'bank') {
+            bankPersonalCommitments += charge;
+          } else if (item.type === 'car' || item.type === 'finance_co') {
+            hasCarOrCompany = true;
+          } else if (item.type === 'mortgage') {
+            hasMortgage = true;
+          }
+        });
+
+        let appliedCeilingRatio = basePersonalCap;
+        if (!isRetired) {
+          if (hasMortgage) {
+            appliedCeilingRatio = MORTGAGE_CEILING;
+          } else if (hasCarOrCompany) {
+            appliedCeilingRatio = CAR_COMPANY_CEILING;
+          }
+        }
+
+        const totalCeilingAmount = salary * appliedCeilingRatio;
+        const personalCapAmount = salary * basePersonalCap;
+        const remainingTotalCapacity = Math.max(0, totalCeilingAmount - totalCommitments);
+        const remainingPersonalCapacity = Math.max(0, personalCapAmount - bankPersonalCommitments);
+        const maxAvailableInstallment = Math.min(remainingTotalCapacity, remainingPersonalCapacity);
+
+        return {
+          salary,
+          totalCommitments,
+          bankPersonalCommitments,
+          appliedCeilingRatio,
+          basePersonalCap,
+          totalCeilingAmount,
+          personalCapAmount,
+          maxAvailableInstallment,
+        };
+      }
+
+      // محرك حساب السداد المبكر النظامي لشراء المديونية (SAMA Early Settlement)
+      function calculateBuyoutEarlySettlement(totalBankStatementBalance, remMonths, oldFlatRatePct) {
+        const totalRemainingWithProfit = Math.max(0, totalBankStatementBalance);
+        const n = Math.max(1, Math.min(MAX_REGULATORY_MONTHS, Math.round(remMonths) || 1));
+        const rFlat = Math.max(0, oldFlatRatePct) / 100;
+
+        if (totalRemainingWithProfit <= 0) {
+          return {
+            statementBalance: 0,
+            oldMonthlyInstallment: 0,
+            actualPrincipalRemaining: 0,
+            next3MonthsProfit: 0,
+            earlySettlementPayoff: 0,
+            savedProfit: 0,
+          };
+        }
+
+        const oldMonthlyInstallment = totalRemainingWithProfit / n;
+        const denom = 1 + rFlat * (n / 12);
+        const actualPrincipalRemaining = denom > 0 ? totalRemainingWithProfit / denom : totalRemainingWithProfit;
+
+        const reducingAnnualPct = solveReducingRateFromFlat(oldFlatRatePct, n);
+        const rMonthly = reducingAnnualPct / 100 / 12;
+        const penaltyMonths = Math.min(3, n);
+        let tempBal = actualPrincipalRemaining;
+        let next3MonthsProfit = 0;
+
+        for (let k = 0; k < penaltyMonths; k++) {
+          const interest = tempBal * rMonthly;
+          next3MonthsProfit += interest;
+          const prinPaid = Math.max(0, oldMonthlyInstallment - interest);
+          tempBal = Math.max(0, tempBal - prinPaid);
+        }
+
+        const earlySettlementPayoff = Math.min(
+          totalRemainingWithProfit,
+          Math.max(actualPrincipalRemaining, actualPrincipalRemaining + next3MonthsProfit)
+        );
+        const savedProfit = Math.max(0, totalRemainingWithProfit - earlySettlementPayoff);
+
+        return {
+          statementBalance: totalRemainingWithProfit,
+          oldMonthlyInstallment,
+          actualPrincipalRemaining,
+          next3MonthsProfit,
+          earlySettlementPayoff,
+          savedProfit,
+        };
+      }
+
+      // المحرك المالي الموحد (مع الرسوم شامل الضريبة 15% وجدول السداد المبكر النظامي)
+      function calculateLoanSummary(
+        principal,
+        annualRatePct,
+        months,
+        rateType,
+        waiveFee,
+        feeRate = DEFAULT_ADMIN_FEE_RATE,
+        feeCap = DEFAULT_ADMIN_FEE_CAP
+      ) {
+        const P = Math.max(0, principal);
+        const n = Math.max(1, Math.min(MAX_REGULATORY_MONTHS, Math.round(months) || 1));
+        const rAnnual = Math.max(0, annualRatePct);
+
+        const baseAdminFee = waiveFee || P <= 0 ? 0 : Math.min(feeCap, P * feeRate);
+        const adminFee = baseAdminFee * (1 + ADMIN_FEE_VAT_RATE);
+        const netDisbursed = Math.max(0, P - adminFee);
+
+        if (P <= 0) {
+          return {
+            principal: 0,
+            monthlyInstallment: 0,
+            totalProfit: 0,
+            totalRepayment: 0,
+            adminFee: 0,
+            netDisbursed: 0,
+            equivalentApr: 0,
+            totalTermRatePct: 0,
+            schedule: [],
+          };
+        }
+
+        const rRate = rAnnual / 100;
+        let monthlyInstallment = 0;
+        let totalProfit = 0;
+        let totalRepayment = 0;
+        const schedule = [];
+
+        const equivalentApr = rateType === 'flat' ? solveReducingRateFromFlat(rAnnual, n) : rAnnual;
+        const effectiveMonthlyReducingRate = equivalentApr / 100 / 12;
+
+        if (rateType === 'flat' || rRate === 0) {
+          totalProfit = P * rRate * (n / 12);
+          totalRepayment = P + totalProfit;
+          monthlyInstallment = n > 0 ? totalRepayment / n : 0;
+
+          let remainingPrincipal = P;
+          for (let m = 1; m <= n; m++) {
+            const profitPart = remainingPrincipal * effectiveMonthlyReducingRate;
+            let principalPart = monthlyInstallment - profitPart;
+            if (m === n || principalPart > remainingPrincipal) principalPart = remainingPrincipal;
+            remainingPrincipal = Math.max(0, remainingPrincipal - principalPart);
+
+            const remainingMonths = n - m;
+            let next3MonthsProfit = 0;
+            let tempBal = remainingPrincipal;
+            const penaltyMonths = Math.min(3, remainingMonths);
+            for (let k = 0; k < penaltyMonths; k++) {
+              const pInterest = tempBal * effectiveMonthlyReducingRate;
+              next3MonthsProfit += pInterest;
+              const pPrin = Math.max(0, monthlyInstallment - pInterest);
+              tempBal = Math.max(0, tempBal - pPrin);
+            }
+
+            const earlySettlement = remainingMonths === 0 ? 0 : remainingPrincipal + next3MonthsProfit;
+
+            schedule.push({
+              month: m,
+              payment: monthlyInstallment,
+              principalPart,
+              profitPart,
+              remaining: m === n ? 0 : remainingPrincipal,
+              earlySettlement,
+            });
+          }
+        } else {
+          const rMonthly = rRate / 12;
+          const factor = Math.pow(1 + rMonthly, n);
+          const denominator = factor - 1;
+          monthlyInstallment = denominator > 0 ? (P * rMonthly * factor) / denominator : n > 0 ? P / n : 0;
+          totalRepayment = monthlyInstallment * n;
+          totalProfit = Math.max(0, totalRepayment - P);
+
+          let remainingPrincipal = P;
+          for (let m = 1; m <= n; m++) {
+            const profitPart = remainingPrincipal * rMonthly;
+            let principalPart = monthlyInstallment - profitPart;
+            if (m === n || principalPart > remainingPrincipal) principalPart = remainingPrincipal;
+            remainingPrincipal = Math.max(0, remainingPrincipal - principalPart);
+
+            const remainingMonths = n - m;
+            let next3MonthsProfit = 0;
+            let tempBal = remainingPrincipal;
+            const penaltyMonths = Math.min(3, remainingMonths);
+            for (let k = 0; k < penaltyMonths; k++) {
+              const pInterest = tempBal * rMonthly;
+              next3MonthsProfit += pInterest;
+              const pPrin = Math.max(0, monthlyInstallment - pInterest);
+              tempBal = Math.max(0, tempBal - pPrin);
+            }
+
+            const earlySettlement = remainingMonths === 0 ? 0 : remainingPrincipal + next3MonthsProfit;
+
+            schedule.push({
+              month: m,
+              payment: monthlyInstallment,
+              principalPart,
+              profitPart,
+              remaining: m === n ? 0 : remainingPrincipal,
+              earlySettlement,
+            });
+          }
+        }
+
+        const totalTermRatePct = P > 0 ? (totalProfit / P) * 100 : 0;
+
+        return {
+          principal: P,
+          monthlyInstallment,
+          totalProfit,
+          totalRepayment,
+          adminFee,
+          netDisbursed,
+          equivalentApr,
+          totalTermRatePct,
+          schedule,
+        };
+      }
+
+      function calculatePrincipalFromInstallment(installment, annualRatePct, months, rateType) {
+        const PMT = Math.max(0, installment);
+        const n = Math.max(1, Math.min(MAX_REGULATORY_MONTHS, Math.round(months) || 1));
+        const rAnnual = Math.max(0, annualRatePct) / 100;
+        if (PMT <= 0) return 0;
+
+        if (rateType === 'flat' || rAnnual === 0) {
+          const denominator = 1 + rAnnual * (n / 12);
+          return denominator > 0 ? (PMT * n) / denominator : 0;
+        } else {
+          const rMonthly = rAnnual / 12;
+          const factor = Math.pow(1 + rMonthly, n);
+          const denominator = rMonthly * factor;
+          return denominator > 0 ? (PMT * (factor - 1)) / denominator : PMT * n;
+        }
+      }
+
+      function calculateMonthsFromInstallment(principal, installment, annualRatePct, rateType) {
+        const P = Math.max(0, principal);
+        const PMT = Math.max(0, installment);
+        const rAnnual = Math.max(0, annualRatePct) / 100;
+        if (P <= 0 || PMT <= 0) return { months: 1, impossible: false };
+        if (rAnnual === 0) return { months: Math.max(1, Math.ceil(P / PMT)), impossible: false };
+
+        if (rateType === 'flat') {
+          const monthlyFlatProfit = (P * rAnnual) / 12;
+          const netMonthlyPrincipal = PMT - monthlyFlatProfit;
+          if (netMonthlyPrincipal <= 0.0001) return { months: 999, impossible: true };
+          return { months: Math.max(1, Math.ceil(P / netMonthlyPrincipal)), impossible: false };
+        } else {
+          const rMonthly = rAnnual / 12;
+          const firstMonthProfit = P * rMonthly;
+          if (PMT <= firstMonthProfit + 0.0001) return { months: 999, impossible: true };
+          const ratio = 1 - (P * rMonthly) / PMT;
+          if (ratio <= 0) return { months: 999, impossible: true };
+          const exactMonths = -Math.log(ratio) / Math.log(1 + rMonthly);
+          return { months: Math.max(1, Math.ceil(exactMonths)), impossible: false };
+        }
+      }
+
+      function setRateType(type, triggerRecalc = true) {
+        const previousType = state.rateType;
+        state.rateType = type;
+        const isFlat = type === 'flat';
+
+        if (triggerRecalc && previousType !== type && state.annualRate > 0) {
+          const converted = isFlat
+            ? computeFlatRateFromReducing(state.annualRate, state.months)
+            : solveReducingRateFromFlat(state.annualRate, state.months);
+          const roundedRate = Number(converted.toFixed(2));
+          state.annualRate = roundedRate;
+          el.s_rateRange.value = Math.min(18, Math.max(0, roundedRate));
+          el.s_rateInput.value = roundedRate;
+          el.a_rateInput.value = roundedRate;
+        }
+
+        el.s_rateTypeSwitch.setAttribute('data-active', isFlat ? 'first' : 'second');
+        el.s_rateFlatBtn.classList.toggle('text-navy', isFlat);
+        el.s_rateFlatBtn.classList.toggle('text-muted', !isFlat);
+        el.s_rateReducingBtn.classList.toggle('text-navy', !isFlat);
+        el.s_rateReducingBtn.classList.toggle('text-muted', isFlat);
+
+        el.a_rateTypeSwitch.setAttribute('data-active', isFlat ? 'first' : 'second');
+        el.a_rateFlatBtn.classList.toggle('text-navy', isFlat);
+        el.a_rateFlatBtn.classList.toggle('text-muted', !isFlat);
+        el.a_rateReducingBtn.classList.toggle('text-navy', !isFlat);
+        el.a_rateReducingBtn.classList.toggle('text-muted', isFlat);
+
+        if (triggerRecalc) recalculateAll();
+      }
+
+      function syncMonthsUI(months) {
+        el.s_monthsRange.value = months;
+        el.s_monthsDisplayBadge.textContent = formatMonthsLabel(months);
+        el.s_monthsQuickPills.querySelectorAll('button[data-months]').forEach((btn) => {
+          const m = parseInt(btn.dataset.months, 10);
+          btn.className =
+            m === months
+              ? 'py-1.5 px-1 rounded-lg border border-navy bg-navy text-white text-[10px] sm:text-[11px] font-bold tabular-nums cursor-pointer transition'
+              : 'py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[10px] sm:text-[11px] font-bold text-slatebody tabular-nums cursor-pointer transition';
+        });
+
+        el.a_monthsRange.value = months;
+        el.a_monthsInput.value = months;
+        const years = months / 12;
+        el.a_yearsText.textContent =
+          months === 12
+            ? 'سنة واحدة'
+            : months === 24
+            ? 'سنتان'
+            : months % 12 === 0
+            ? `${years} سنوات`
+            : `${years.toFixed(1)} سنة`;
+
+        el.a_monthsPills.querySelectorAll('button[data-months]').forEach((btn) => {
+          const m = parseInt(btn.dataset.months, 10);
+          btn.className =
+            m === months
+              ? 'py-1.5 px-1 rounded-lg border border-navy bg-navy text-white text-[11px] sm:text-xs font-bold tabular-nums cursor-pointer'
+              : 'py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] sm:text-xs font-bold text-slatebody tabular-nums cursor-pointer';
+        });
+      }
+
+      function syncBuyoutMonthsUI(months) {
+        el.b_newMonthsRange.value = months;
+        el.b_newMonthsBadge.textContent = formatMonthsLabel(months);
+        el.b_newMonthsPills.querySelectorAll('button[data-months]').forEach((btn) => {
+          const m = parseInt(btn.dataset.months, 10);
+          btn.className =
+            m === months
+              ? 'py-1.5 px-1 rounded-lg border border-navy bg-navy text-white text-[11px] font-bold tabular-nums cursor-pointer'
+              : 'py-1.5 px-1 rounded-lg border border-hairline bg-surfacesoft text-[11px] font-bold text-slatebody tabular-nums cursor-pointer';
+        });
+      }
+
+      let isSyncingMode = false;
+      function setMode(newMode) {
+        if (isSyncingMode) return;
+        isSyncingMode = true;
+        try {
+          state.mode = newMode;
+          const isAdv = newMode === 'advanced';
+          const isBuyout = newMode === 'buyout';
+
+          el.tabSimpleBtn.setAttribute('aria-selected', String(newMode === 'simple'));
+          el.tabAdvancedBtn.setAttribute('aria-selected', String(isAdv));
+          el.tabBuyoutBtn.setAttribute('aria-selected', String(isBuyout));
+
+          el.tabSimpleBtn.classList.toggle('text-white', newMode === 'simple');
+          el.tabSimpleBtn.classList.toggle('text-navy', newMode !== 'simple');
+          el.tabAdvancedBtn.classList.toggle('text-white', isAdv);
+          el.tabAdvancedBtn.classList.toggle('text-navy', !isAdv);
+          el.tabBuyoutBtn.classList.toggle('text-white', isBuyout);
+          el.tabBuyoutBtn.classList.toggle('text-navy', !isBuyout);
+
+          el.simpleStudioView.classList.toggle('hidden', newMode !== 'simple');
+          el.advancedStudioView.classList.toggle('hidden', !isAdv);
+          el.buyoutStudioView.classList.toggle('hidden', !isBuyout);
+
+          if (isAdv) {
+            el.modeSwitch.setAttribute('data-active', 'second');
+            el.headerSubtitle.textContent = 'فحص الأهلية النظامية، الالتزامات التفصيلية، والحد الأعلى المتاح وفق ضوابط SAMA';
+            el.a_bankSelect.value = state.selectedBankId;
+            el.a_salaryInput.value = formatCommas(state.netSalary);
+            el.a_clearSalaryBtn.classList.toggle('hidden', state.netSalary <= 0);
+            el.a_amountInput.value = formatCommas(state.loanAmount);
+            el.a_rateInput.value = state.annualRate;
+            el.a_targetInstallmentInput.value = formatCommas(state.targetInstallment);
+            el.m_netLabel.textContent = 'الصافي المودع';
+            syncMonthsUI(state.months);
+          } else if (isBuyout) {
+            el.modeSwitch.setAttribute('data-active', 'third');
+            el.headerSubtitle.textContent = 'حساب السداد المبكر التلقائي للمديونية القائمة وصافي السيولة الإضافية في حسابك';
+            el.b_bankSelect.value = state.selectedBankId;
+            el.b_salaryInput.value = formatCommas(state.netSalary);
+            el.b_existingBalanceInput.value = formatCommas(state.buyoutExistingBalance);
+            el.b_existingRemMonthsInput.value = state.buyoutRemMonths;
+            el.b_existingOldRateInput.value = state.buyoutOldRate;
+            el.b_newRateInput.value = state.buyoutNewRate;
+            el.m_netLabel.textContent = 'صافي السيولة';
+            syncBuyoutMonthsUI(state.buyoutNewMonths);
+          } else {
+            el.modeSwitch.setAttribute('data-active', 'first');
+            el.headerSubtitle.textContent = 'حسبة تمويلية سريعة ومباشرة في شاشة واحدة متناسقة';
+            el.s_bankSelect.value = state.selectedBankId;
+            el.s_salaryInput.value = formatCommas(state.netSalary);
+            el.s_commitmentsInput.value = formatCommas(state.simpleCommitments);
+            el.s_amountInput.value = formatCommas(state.loanAmount);
+            el.s_rateRange.value = Math.min(18, Math.max(0, state.annualRate));
+            el.s_rateInput.value = state.annualRate;
+            el.s_targetInstallmentInput.value = formatCommas(state.targetInstallment);
+            el.m_netLabel.textContent = 'الصافي المودع';
+            syncMonthsUI(state.months);
+          }
+
+          syncBankBadgesUI();
+          recalculateAll();
+        } finally {
+          isSyncingMode = false;
+        }
+      }
+
+      let latestSnapshot = null;
+      let isRecalculating = false;
+
+      function recalculateAll() {
+        if (isRecalculating) return;
+        isRecalculating = true;
+        try {
+          const isAdv = state.mode === 'advanced';
+          const isBuyout = state.mode === 'buyout';
+          const reg = computeRegulatoryMetrics();
+          const activeBank = getActiveBank();
+
+          // حسابات شراء المديونية والسداد المبكر التلقائي
+          const buyoutDetails = calculateBuyoutEarlySettlement(
+            state.buyoutExistingBalance,
+            state.buyoutRemMonths,
+            state.buyoutOldRate
+          );
+          const payoffNeeded = Math.ceil(buyoutDetails.earlySettlementPayoff);
+          const maxBuyoutLoan = Math.max(
+            0,
+            Math.floor(calculatePrincipalFromInstallment(reg.maxAvailableInstallment, state.buyoutNewRate, state.buyoutNewMonths, 'flat'))
+          );
+
+          let desiredNewPrincipal = payoffNeeded;
+          if (state.buyoutGoal === 'extra_cash') {
+            desiredNewPrincipal = Math.max(0, state.buyoutTotalNewLoan);
+          } else {
+            state.buyoutTotalNewLoan = payoffNeeded;
+            el.b_totalNewLoanInput.value = formatCommas(payoffNeeded);
+          }
+
+          const buyoutSummary = calculateLoanSummary(
+            desiredNewPrincipal,
+            state.buyoutNewRate,
+            state.buyoutNewMonths,
+            'flat',
+            state.waiveAdminFee,
+            activeBank.feeRate,
+            activeBank.feeCap
+          );
+
+          const netCashInHand = Math.max(0, buyoutSummary.netDisbursed - payoffNeeded);
+          const installmentDiff = buyoutDetails.oldMonthlyInstallment - buyoutSummary.monthlyInstallment;
+
+          el.b_dbrCeilingText.textContent = (reg.appliedCeilingRatio * 100).toFixed(2) + '%';
+          el.b_dbrUsedText.textContent = formatSAR(reg.totalCommitments);
+          el.b_dbrAvailText.textContent = formatSAR(reg.maxAvailableInstallment);
+          const buyoutUsagePct = reg.totalCeilingAmount > 0 ? Math.min(100, Math.max(0, (reg.totalCommitments / reg.totalCeilingAmount) * 100)) : 0;
+          el.b_dbrBar.style.width = `${buyoutUsagePct}%`;
+
+          el.b_earlySettlementAmount.textContent = formatSAR(payoffNeeded);
+          el.b_savedOldProfit.textContent = formatSAR(buyoutDetails.savedProfit);
+          el.b_oldMonthlyInstallment.textContent = `${formatSAR(buyoutDetails.oldMonthlyInstallment)}/شهر`;
+          el.b_maxBuyoutLoanHint.textContent = reg.salary > 0 ? `الأعلى المتاح: ${formatSAR(maxBuyoutLoan)}` : '';
+
+          el.b_netCashInHand.textContent = Math.round(netCashInHand).toLocaleString('en-US');
+          el.b_newMonthlyInstallment.textContent = formatSAR(buyoutSummary.monthlyInstallment);
+          if (installmentDiff > 1) {
+            el.b_installmentDiffBadge.textContent = `توفير ${formatSAR(installmentDiff)}/شهر`;
+            el.b_installmentDiffBadge.className = 'text-base sm:text-lg font-bold text-emerald-300';
+          } else if (installmentDiff < -1) {
+            el.b_installmentDiffBadge.textContent = `+ ${formatSAR(Math.abs(installmentDiff))}/شهر`;
+            el.b_installmentDiffBadge.className = 'text-base sm:text-lg font-bold text-amber-300';
+          } else {
+            el.b_installmentDiffBadge.textContent = 'متساوٍ';
+            el.b_installmentDiffBadge.className = 'text-base sm:text-lg font-bold text-slate-200';
+          }
+
+          el.b_totalNewPrincipal.textContent = formatSAR(buyoutSummary.principal);
+          el.b_deductedBuyout.textContent = `- ${formatSAR(payoffNeeded)}`;
+          el.b_newAdminFee.textContent = `- ${formatSAR(buyoutSummary.adminFee)}`;
+          el.b_newTotalProfit.textContent = formatSAR(buyoutSummary.totalProfit);
+          el.b_newTotalRepayment.textContent = formatSAR(buyoutSummary.totalRepayment);
+
+          if (state.waiveAdminFee) {
+            el.b_waiveFeeBtn.textContent = 'معفى ✓';
+            el.b_waiveFeeBtn.className = 'px-2 py-0.5 rounded-md border border-emeraldaccent bg-emeraldsoft text-[11px] font-bold text-emeraldaccent cursor-pointer';
+          } else {
+            el.b_waiveFeeBtn.textContent = 'إعفاء';
+            el.b_waiveFeeBtn.className = 'px-2 py-0.5 rounded-md border border-slate-300 bg-surface text-[11px] font-bold text-slatebody cursor-pointer';
+          }
+
+          if (reg.salary <= 0) {
+            el.b_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 border border-sky-200 text-sky-900 shrink-0';
+            el.b_badgeDot.className = 'w-2 h-2 rounded-full bg-sky-600';
+            el.b_badgeText.textContent = 'بانتظار إدخال الراتب';
+            el.b_alertBanner.classList.add('hidden');
+          } else if (buyoutSummary.netDisbursed + 1 < payoffNeeded) {
+            el.b_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700 shrink-0';
+            el.b_badgeDot.className = 'w-2 h-2 rounded-full bg-rose-600';
+            el.b_badgeText.textContent = 'المبلغ لا يغطي السداد';
+            el.b_alertMsg.innerHTML = `صافي التمويل الجديد (<strong>${formatSAR(buyoutSummary.netDisbursed)}</strong>) أقل من مبلغ السداد المبكر المطلوب (<strong>${formatSAR(payoffNeeded)}</strong>).`;
+            el.b_fixMaxBannerBtn.classList.toggle('hidden', maxBuyoutLoan < payoffNeeded);
+            el.b_alertBanner.classList.remove('hidden');
+          } else if (buyoutSummary.monthlyInstallment > reg.maxAvailableInstallment + 0.5) {
+            const excess = Math.max(1, Math.ceil(buyoutSummary.monthlyInstallment - reg.maxAvailableInstallment));
+            el.b_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700 shrink-0';
+            el.b_badgeDot.className = 'w-2 h-2 rounded-full bg-rose-600';
+            el.b_badgeText.textContent = 'يتجاوز السقف النظامي';
+            el.b_alertMsg.innerHTML = `القسط الجديد يتجاوز المتاح لراتبك بمقدار <strong>${formatSAR(excess)}</strong>.`;
+            el.b_fixMaxBannerBtn.classList.toggle('hidden', reg.maxAvailableInstallment <= 0);
+            el.b_alertBanner.classList.remove('hidden');
+          } else {
+            el.b_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emeraldsoft border border-emerald-200 text-emeraldaccent shrink-0';
+            el.b_badgeDot.className = 'w-2 h-2 rounded-full bg-emeraldaccent';
+            el.b_badgeText.textContent = 'مؤهل لشراء المديونية ✓';
+            el.b_alertBanner.classList.add('hidden');
+          }
+
+          // معالجة القسط المستهدف في الحاسبة المبسطة والمتقدمة
+          if (state.targetInstallment > 0) {
+            el.s_clearTargetBtn.classList.remove('hidden');
+            el.a_targetOptions.classList.add('is-open');
+
+            if (!isAdv || state.targetMode === 'amount') {
+              const derivedPrincipal = Math.max(
+                0,
+                Math.round(calculatePrincipalFromInstallment(state.targetInstallment, state.annualRate, state.months, state.rateType))
+              );
+              if (derivedPrincipal !== state.loanAmount) {
+                state.loanAmount = derivedPrincipal;
+                el.s_amountInput.value = formatCommas(derivedPrincipal);
+                el.a_amountInput.value = formatCommas(derivedPrincipal);
+              }
+              el.a_targetFeedback.innerHTML = `بناءً على قسط <strong>${formatSAR(state.targetInstallment)}</strong> لمدة <strong>${state.months} شهراً</strong>، مبلغ التمويل المناسب هو <strong>${formatSAR(derivedPrincipal)}</strong>.`;
+            } else {
+              const resM = calculateMonthsFromInstallment(state.loanAmount, state.targetInstallment, state.annualRate, state.rateType);
+              if (resM.impossible) {
+                el.a_targetFeedback.innerHTML = `<span class="text-rose-600 font-bold">تنبيه:</span> القسط المدخل أقل من ربح الشهر الواحد.`;
+              } else if (resM.months > MAX_REGULATORY_MONTHS) {
+                if (state.months !== MAX_REGULATORY_MONTHS) {
+                  state.months = MAX_REGULATORY_MONTHS;
+                  syncMonthsUI(MAX_REGULATORY_MONTHS);
+                }
+                el.a_targetFeedback.innerHTML = `يتطلب أكثر من 60 شهراً؛ تم ضبط المدة عند الحد النظامي <strong>60 شهراً</strong>.`;
+              } else {
+                if (resM.months !== state.months) {
+                  state.months = resM.months;
+                  syncMonthsUI(resM.months);
+                }
+                el.a_targetFeedback.innerHTML = `المدة المطلوبة لسداد هذا المبلغ هي <strong>${resM.months} شهراً</strong>.`;
+              }
+            }
+          } else {
+            el.s_clearTargetBtn.classList.add('hidden');
+            el.a_targetOptions.classList.remove('is-open');
+          }
+
+          const maxEligibleLoan = Math.max(
+            0,
+            Math.floor(calculatePrincipalFromInstallment(reg.maxAvailableInstallment, state.annualRate, state.months, state.rateType))
+          );
+
+          const summary = calculateLoanSummary(
+            state.loanAmount,
+            state.annualRate,
+            state.months,
+            state.rateType,
+            state.waiveAdminFee,
+            activeBank.feeRate,
+            activeBank.feeCap
+          );
+
+          latestSnapshot = { mode: state.mode, reg, summary, buyoutDetails, buyoutSummary, payoffNeeded, netCashInHand };
+
+          // تحديث مكافئ APR وإجمالي نسبة المدة
+          const aprLabel =
+            state.rateType === 'flat'
+              ? `معدل النسبة السنوي (APR) التقديري: ~${summary.equivalentApr.toFixed(2)}%`
+              : `يعادل نسبة ثابتة سنوية: ~${computeFlatRateFromReducing(state.annualRate, state.months).toFixed(2)}%`;
+          const totalRateLabel = `إجمالي نسبة المدة: ${summary.totalTermRatePct.toFixed(2)}%`;
+
+          el.s_aprEquivalentText.textContent = aprLabel;
+          el.s_totalTermRateText.textContent = totalRateLabel;
+          el.a_aprEquivalentText.textContent = aprLabel;
+          el.a_totalTermRateText.textContent = totalRateLabel;
+
+          // تحديث الحاسبة المبسطة
+          el.s_maxHintText.textContent = reg.salary > 0 ? `الحد الأقصى المتاح: ${formatSAR(maxEligibleLoan)}` : '';
+          el.s_netAmountResult.textContent = Math.round(summary.netDisbursed).toLocaleString('en-US');
+          el.s_monthlyInstallmentResult.textContent = formatSAR(summary.monthlyInstallment);
+          el.s_totalPayableResult.textContent = formatSAR(summary.totalRepayment);
+          el.s_totalProfitResult.textContent = formatSAR(summary.totalProfit);
+          el.s_adminFeeResult.textContent = formatSAR(summary.adminFee);
+          el.s_principalResult.textContent = formatSAR(summary.principal);
+
+          if (state.waiveAdminFee) {
+            el.s_waiveFeeToggle.textContent = 'معفى ✓';
+            el.s_waiveFeeToggle.className = 'px-2 py-0.5 rounded-md border border-emeraldaccent bg-emeraldsoft text-[11px] font-bold text-emeraldaccent cursor-pointer';
+          } else {
+            el.s_waiveFeeToggle.textContent = 'إعفاء';
+            el.s_waiveFeeToggle.className = 'px-2 py-0.5 rounded-md border border-slate-300 bg-surfacesoft hover:bg-slate-200/70 text-[11px] font-bold text-slatebody cursor-pointer';
+          }
+
+          if (reg.salary > 0 && summary.monthlyInstallment > 0) {
+            const sharePct = ((summary.monthlyInstallment / reg.salary) * 100).toFixed(1);
+            el.s_salaryRatioTag.textContent = `${sharePct}% من الراتب`;
+            el.s_salaryRatioTag.classList.remove('hidden');
+
+            if (summary.monthlyInstallment <= reg.maxAvailableInstallment + 0.5) {
+              el.s_statusPill.textContent = 'مؤهل ضمن حد راتبك ✓';
+              el.s_statusPill.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-emeraldsoft border border-emerald-200 text-emeraldaccent shrink-0';
+            } else {
+              el.s_statusPill.textContent = 'يتجاوز الحد (33.33%)';
+              el.s_statusPill.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-rose-50 border border-rose-200 text-rose-700 shrink-0';
+            }
+          } else {
+            el.s_salaryRatioTag.classList.add('hidden');
+            el.s_statusPill.textContent = `${state.months} شهراً`;
+            el.s_statusPill.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-surfacesoft border border-hairline text-slatebody shrink-0';
+          }
+
+          // تحديث الحاسبة المتقدمة
+          el.a_dbrCeilingText.textContent = (reg.appliedCeilingRatio * 100).toFixed(2) + '%';
+          el.a_dbrUsedText.textContent = formatSAR(reg.totalCommitments);
+          el.a_dbrAvailText.textContent = formatSAR(reg.maxAvailableInstallment);
+          const usagePct = reg.totalCeilingAmount > 0 ? Math.min(100, Math.max(0, (reg.totalCommitments / reg.totalCeilingAmount) * 100)) : 0;
+          el.a_dbrBar.style.width = `${usagePct}%`;
+          el.a_maxLoanHint.textContent = reg.salary > 0 ? `الأعلى المتاح: ${formatSAR(maxEligibleLoan)}` : '';
+
+          el.a_monthlyInstallment.textContent = Math.round(summary.monthlyInstallment).toLocaleString('en-US');
+          el.a_netDisbursed.textContent = formatSAR(summary.netDisbursed);
+          el.a_principal.textContent = formatSAR(summary.principal);
+          el.a_totalProfit.textContent = formatSAR(summary.totalProfit);
+          el.a_adminFee.textContent = formatSAR(summary.adminFee);
+          el.a_totalRepayment.textContent = formatSAR(summary.totalRepayment);
+
+          if (state.waiveAdminFee) {
+            el.a_waiveFeeBtn.textContent = 'معفى ✓';
+            el.a_waiveFeeBtn.className = 'px-2 py-0.5 rounded-md border border-emeraldaccent bg-emeraldsoft text-[11px] font-bold text-emeraldaccent cursor-pointer';
+          } else {
+            el.a_waiveFeeBtn.textContent = 'إعفاء';
+            el.a_waiveFeeBtn.className = 'px-2 py-0.5 rounded-md border border-slate-300 bg-surface text-[11px] font-bold text-slatebody cursor-pointer';
+          }
+
+          if (reg.salary > 0 && summary.monthlyInstallment > 0) {
+            const sharePct = ((summary.monthlyInstallment / reg.salary) * 100).toFixed(1);
+            el.a_salaryShareTag.textContent = `${sharePct}% من الراتب`;
+            el.a_salaryShareTag.classList.remove('hidden');
+          } else {
+            el.a_salaryShareTag.classList.add('hidden');
+          }
+
+          const totalBasis = summary.principal + summary.totalProfit + summary.adminFee;
+          if (totalBasis > 0) {
+            const pP = (summary.principal / totalBasis) * 100;
+            const prP = (summary.totalProfit / totalBasis) * 100;
+            const fP = (summary.adminFee / totalBasis) * 100;
+            el.a_barPrincipal.style.width = `${pP.toFixed(1)}%`;
+            el.a_barProfit.style.width = `${prP.toFixed(1)}%`;
+            el.a_barFee.style.width = `${fP.toFixed(1)}%`;
+            el.a_pctPrincipal.textContent = `${pP.toFixed(0)}%`;
+            el.a_pctProfit.textContent = `${prP.toFixed(0)}%`;
+            el.a_pctFee.textContent = `${fP.toFixed(0)}%`;
+          }
+
+          if (reg.salary <= 0) {
+            el.a_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 border border-sky-200 text-sky-900';
+            el.a_badgeDot.className = 'w-2 h-2 rounded-full bg-sky-600';
+            el.a_badgeText.textContent = 'بانتظار إدخال الراتب';
+            el.a_eligibilityBanner.classList.add('hidden');
+          } else if (summary.principal <= 0) {
+            el.a_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-surfacesoft border border-hairline text-slatebody';
+            el.a_badgeDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+            el.a_badgeText.textContent = 'أدخل مبلغ التمويل';
+            el.a_eligibilityBanner.classList.add('hidden');
+          } else {
+            const eligible = summary.monthlyInstallment <= reg.maxAvailableInstallment + 0.5;
+            if (eligible) {
+              el.a_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emeraldsoft border border-emerald-200 text-emeraldaccent';
+              el.a_badgeDot.className = 'w-2 h-2 rounded-full bg-emeraldaccent';
+              el.a_badgeText.textContent = 'مؤهل ومطابق للضوابط';
+              el.a_eligibilityBanner.classList.add('hidden');
+            } else {
+              const excess = Math.max(1, Math.ceil(summary.monthlyInstallment - reg.maxAvailableInstallment));
+              el.a_badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700';
+              el.a_badgeDot.className = 'w-2 h-2 rounded-full bg-rose-600';
+              el.a_badgeText.textContent = 'يتجاوز السقف النظامي';
+              el.a_eligibilityBanner.className = 'rounded-2xl border border-rose-200 bg-rose-50/90 text-rose-950 p-3.5 text-xs space-y-2';
+              el.a_bannerMsg.innerHTML = `القسط يتجاوز المتاح لراتبك بمقدار <strong>${formatSAR(excess)}</strong>.`;
+              el.a_fixMaxBtn.classList.toggle('hidden', reg.maxAvailableInstallment <= 0);
+              el.a_eligibilityBanner.classList.remove('hidden');
+            }
+          }
+
+          if (isBuyout) {
+            el.m_barNet.textContent = formatSAR(netCashInHand);
+            el.m_barInstallment.textContent = formatSAR(buyoutSummary.monthlyInstallment);
+          } else {
+            el.m_barNet.textContent = formatSAR(summary.netDisbursed);
+            el.m_barInstallment.textContent = formatSAR(summary.monthlyInstallment);
+          }
+        } finally {
+          isRecalculating = false;
+        }
+      }
+
+      // إدارة الالتزامات الخمسة
+      function renderObligationsList() {
+        const html = state.obligations
+          .map((item) => {
+            const meta = OBLIGATION_TYPES.find((t) => t.id === item.type) || OBLIGATION_TYPES[4];
+            const monthlyCharge = getObligationMonthlyCharge(item);
+            const subtitle =
+              item.type === 'card'
+                ? `حد ائتماني ${formatSAR(item.amount)} ← يُحتسب 5% (${formatSAR(monthlyCharge)} شهرياً)`
+                : `${formatSAR(monthlyCharge)} شهرياً`;
+            return `
+              <div class="rounded-xl border border-hairline bg-surfacesoft px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-xs font-bold text-navy">${meta.label}</span>
+                  <span class="text-[11px] text-muted tabular-nums">${subtitle}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-action="edit" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-surface border border-hairline text-xs font-bold text-navy cursor-pointer">تعديل</button>
+                  <button type="button" data-action="delete" data-id="${item.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">حذف</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+        el.a_obligationsList.innerHTML = html;
+        el.b_obligationsList.innerHTML = html;
+        recalculateAll();
+      }
+
+      function updateDrawerInputContext() {
+        const isCard = state.selectedDrawerType === 'card';
+        el.obligationInputLabel.textContent = isCard ? 'الحد الائتماني الكلي للبطاقة' : 'قيمة القسط الشهري';
+        el.obligationAmountInput.placeholder = isCard ? '20,000' : '1,500';
+        const val = parseCleanInt(el.obligationAmountInput.value);
+        if (isCard && val > 0) {
+          el.creditCardCalculatedHint.textContent = `سيُحتسب ضمن التزاماتك الشهرية بنسبة 5%: ${formatSAR(val * CREDIT_CARD_FACTOR)} شهرياً`;
+          el.creditCardCalculatedHint.classList.remove('hidden');
+        } else {
+          el.creditCardCalculatedHint.classList.add('hidden');
+        }
+      }
+
+      function renderDrawerTypes() {
+        el.obligationTypeGrid.innerHTML = '';
+        OBLIGATION_TYPES.forEach((type, idx) => {
+          const selected = state.selectedDrawerType === type.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `${idx === 4 ? 'sm:col-span-2 ' : ''}p-3 rounded-xl border text-right transition cursor-pointer ${
+            selected ? 'border-navy bg-navy text-white' : 'border-hairline bg-surfacesoft hover:bg-slate-200/60 text-navy'
+          }`;
+          btn.innerHTML = `
+            <span class="block text-xs sm:text-sm font-bold">${type.label}</span>
+            <span class="block text-[11px] mt-0.5 ${selected ? 'text-slate-200' : 'text-muted'}">${type.hint}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedDrawerType = type.id;
+            renderDrawerTypes();
+            updateDrawerInputContext();
+          });
+          el.obligationTypeGrid.appendChild(btn);
+        });
+      }
+
+      function openDrawer(existing = null) {
+        el.drawerErrorMsg.classList.add('hidden');
+        if (existing) {
+          state.editingId = existing.id;
+          state.selectedDrawerType = existing.type;
+          el.drawerTitle.textContent = 'تعديل التزام';
+          el.saveAndAddAnotherBtn.classList.add('hidden');
+          el.obligationAmountInput.value = formatCommas(existing.amount);
+        } else {
+          state.editingId = null;
+          state.selectedDrawerType = 'bank';
+          el.drawerTitle.textContent = 'إضافة التزام شهري';
+          el.saveAndAddAnotherBtn.classList.remove('hidden');
+          el.obligationAmountInput.value = '';
+        }
+        renderDrawerTypes();
+        updateDrawerInputContext();
+        el.drawerBackdrop.classList.add('is-open');
+        setTimeout(() => el.obligationAmountInput.focus(), 100);
+      }
+
+      function closeDrawer() {
+        el.drawerBackdrop.classList.remove('is-open');
+        state.editingId = null;
+      }
+
+      function persistObligation(addAnother) {
+        const amount = parseCleanInt(el.obligationAmountInput.value);
+        if (amount <= 0) {
+          el.drawerErrorMsg.classList.remove('hidden');
+          el.obligationAmountInput.focus();
+          return;
+        }
+        if (state.editingId) {
+          state.obligations = state.obligations.map((o) =>
+            o.id === state.editingId ? { ...o, type: state.selectedDrawerType, amount } : o
+          );
+          renderObligationsList();
+          closeDrawer();
+          return;
+        }
+        state.obligations.push({ id: 'ob_' + Date.now(), type: state.selectedDrawerType, amount });
+        renderObligationsList();
+        if (addAnother) {
+          el.obligationAmountInput.value = '';
+          updateDrawerInputContext();
+          el.obligationAmountInput.focus();
+        } else {
+          closeDrawer();
+        }
+      }
+
+      // نافذة مقارنة البنوك
+      function openBanksComparisonModal() {
+        const listBanks = SAUDI_BANKS.filter((b) => b.id !== 'custom');
+        el.banksComparisonList.innerHTML = listBanks
+          .map((bank) => {
+            const isSelected = state.selectedBankId === bank.id;
+            const bankRate = resolveBankRateForSalary(bank, state.netSalary);
+            const estSummary = calculateLoanSummary(
+              state.loanAmount || 100000,
+              bankRate,
+              state.months,
+              'flat',
+              state.waiveAdminFee,
+              bank.feeRate,
+              bank.feeCap
+            );
+            const feePctLabel = `${(bank.feeRate * 100).toFixed(bank.feeRate === 0.005 ? 1 : 0)}%`;
+            return `
+              <div class="rounded-2xl border ${isSelected ? 'border-navy bg-surfacesoft' : 'border-hairline bg-surface hover:border-slate-300'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <strong class="text-sm font-bold text-navy">${bank.name}</strong>
+                    ${isSelected ? '<span class="px-2 py-0.5 rounded-full bg-navy text-white text-[10px] font-bold">مختار حالياً</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-muted">${bank.note}</p>
+                  <div class="flex flex-wrap items-center gap-2.5 pt-1 text-xs tabular-nums">
+                    <span class="px-2 py-0.5 rounded-md bg-emeraldsoft text-emeraldaccent font-bold">النسبة: ${bankRate.toFixed(2)}%</span>
+                    <span class="text-muted">الرسوم: <strong class="text-navy">${feePctLabel}</strong></span>
+                    <span class="text-muted">القسط: <strong class="text-navy">${formatSAR(estSummary.monthlyInstallment)}</strong></span>
+                    <span class="text-muted">الإجمالي: <strong class="text-navy">${formatSAR(estSummary.totalRepayment)}</strong></span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-pick-bank="${bank.id}"
+                  class="px-4 py-2.5 rounded-xl ${isSelected ? 'bg-emeraldaccent text-white' : 'bg-navy hover:bg-royal text-white'} text-xs font-bold shrink-0 cursor-pointer transition"
+                >
+                  ${isSelected ? 'مُطبّق ✓' : 'اختيار البنك'}
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        el.banksModalBackdrop.classList.add('is-open');
+      }
+
+      function closeBanksComparisonModal() {
+        el.banksModalBackdrop.classList.remove('is-open');
+      }
+
+      // جدول السداد الشهري والسداد المبكر
+      function openScheduleModal() {
+        if (!latestSnapshot) return;
+        const activeSummary =
+          latestSnapshot.mode === 'buyout' ? latestSnapshot.buyoutSummary : latestSnapshot.summary;
+        const sch = activeSummary.schedule;
+        el.scheduleSubtitle.textContent = `${sch.length} قسط شهري — إجمالي المستحق ${formatSAR(activeSummary.totalRepayment)}`;
+        el.scheduleTableBody.innerHTML = sch.length
+          ? sch
+              .map(
+                (r) => `
+              <tr class="hover:bg-surfacesoft">
+                <td class="py-2.5 px-3 sm:px-4 font-bold text-navy">${r.month}</td>
+                <td class="py-2.5 px-3 sm:px-4 font-bold text-navy">${formatExactNum(r.payment)} ر.س</td>
+                <td class="py-2.5 px-3 sm:px-4">${formatExactNum(r.principalPart)} ر.س</td>
+                <td class="py-2.5 px-3 sm:px-4 text-muted">${formatExactNum(r.profitPart)} ر.س</td>
+                <td class="py-2.5 px-3 sm:px-4 text-slatebody">${formatExactNum(r.remaining)} ر.س</td>
+                <td class="py-2.5 px-3 sm:px-4 font-bold text-emeraldaccent">${r.earlySettlement > 0 ? formatExactNum(r.earlySettlement) + ' ر.س' : 'خالص ✓'}</td>
+              </tr>`
+              )
+              .join('')
+          : '<tr><td colspan="6" class="py-8 text-center text-muted">أدخل مبلغ التمويل أولاً</td></tr>';
+        el.scheduleDrawerBackdrop.classList.add('is-open');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isWarn = false) {
+        el.toastMsg.textContent = msg;
+        el.toastDot.className = `w-2.5 h-2.5 rounded-full ${isWarn ? 'bg-amber-400' : 'bg-emerald-400'}`;
+        el.toastBanner.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toastBanner.classList.remove('is-visible'), 2600);
+      }
+
+      function copySummaryText() {
+        if (!latestSnapshot) return;
+        const { mode, reg, summary, buyoutDetails, buyoutSummary, payoffNeeded, netCashInHand } = latestSnapshot;
+        const isAdv = mode === 'advanced';
+        const isBuyout = mode === 'buyout';
+        const bank = getActiveBank();
+        const bankText =
+          bank.id === 'custom'
+            ? 'نسبة مخصصة (يدوي)'
+            : state.isManualRateOverride
+            ? `${bank.name} (نسبة معدّلة يدوياً)`
+            : bank.name;
+
+        const lines = isBuyout
+          ? [
+              '📊 ملخص حسبة شراء المديونية (SAMA)',
+              '──────────────────────────',
+              `• البنك الجديد: ${bankText}`,
+              reg.salary > 0 ? `• الراتب الصافي: ${formatSAR(reg.salary)}` : null,
+              `• المبلغ الظاهر في البنك القديم: ${formatSAR(buyoutDetails.statementBalance)}`,
+              `• مبلغ السداد المبكر الفعلي (شيك السداد): ${formatSAR(payoffNeeded)}`,
+              `• الأرباح الموفّرة من السداد المبكر: ${formatSAR(buyoutDetails.savedProfit)}`,
+              `• إجمالي التمويل الجديد: ${formatSAR(buyoutSummary.principal)}`,
+              `• صافي السيولة المودعة في حسابك: ${formatSAR(netCashInHand)}`,
+              `• القسط الشهري الجديد: ${formatSAR(buyoutSummary.monthlyInstallment)} (السابق: ${formatSAR(buyoutDetails.oldMonthlyInstallment)})`,
+              `• الرسوم الإدارية: ${state.waiveAdminFee ? '0 ر.س (معفى)' : formatSAR(buyoutSummary.adminFee)}`,
+              `• نسبة الربح الجديدة: ${state.buyoutNewRate}% | المدة: ${state.buyoutNewMonths} شهراً`,
+            ].filter(Boolean).join('\n')
+          : [
+              isAdv ? '📊 ملخص حاسبة التمويل (الوضع المتقدم)' : '📊 ملخص حاسبة التمويل (الحاسبة المبسطة)',
+              '──────────────────────────',
+              `• الجهة التمويلية: ${bankText}`,
+              reg.salary > 0 ? `• الراتب الصافي: ${formatSAR(reg.salary)}` : null,
+              reg.totalCommitments > 0 ? `• الالتزامات القائمة: ${formatSAR(reg.totalCommitments)}` : null,
+              `• المبلغ الصافي المودع: ${formatSAR(summary.netDisbursed)}`,
+              `• مبلغ التمويل الأساسي: ${formatSAR(summary.principal)}`,
+              `• القسط الشهري: ${formatSAR(summary.monthlyInstallment)}`,
+              `• المبلغ الإجمالي المستحق: ${formatSAR(summary.totalRepayment)}`,
+              `• إجمالي الأرباح: ${formatSAR(summary.totalProfit)}`,
+              `• الرسوم الإدارية: ${state.waiveAdminFee ? '0 ر.س (معفى)' : formatSAR(summary.adminFee)}`,
+              `• نسبة الربح: ${state.annualRate}% (${state.rateType === 'flat' ? 'ثابتة' : 'متناقصة'}) | المدة: ${state.months} شهراً`,
+            ]
+              .filter(Boolean)
+              .join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('تم نسخ ملخص الحسبة بنجاح');
+        } catch (e) {
+          showToast('تعذر النسخ التلقائي', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ============================================================
+      // ربط الأحداث
+      // ============================================================
+      el.tabSimpleBtn.addEventListener('click', () => setMode('simple'));
+      el.tabAdvancedBtn.addEventListener('click', () => setMode('advanced'));
+      el.tabBuyoutBtn.addEventListener('click', () => setMode('buyout'));
+      el.s_goAdvancedBtn.addEventListener('click', () => setMode('advanced'));
+
+      el.s_compareBanksBtn.addEventListener('click', openBanksComparisonModal);
+      el.s_compareBanksDesktopBtn.addEventListener('click', openBanksComparisonModal);
+      el.a_compareBanksBtn.addEventListener('click', openBanksComparisonModal);
+      el.a_compareBanksDesktopBtn.addEventListener('click', openBanksComparisonModal);
+      el.b_compareBanksBtn.addEventListener('click', openBanksComparisonModal);
+      el.b_compareBanksDesktopBtn.addEventListener('click', openBanksComparisonModal);
+      el.s_bankSelect.addEventListener('change', (e) => selectBank(e.target.value, true));
+      el.a_bankSelect.addEventListener('change', (e) => selectBank(e.target.value, true));
+      el.b_bankSelect.addEventListener('change', (e) => selectBank(e.target.value, true));
+      el.closeBanksModalBtn.addEventListener('click', closeBanksComparisonModal);
+      el.banksModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === el.banksModalBackdrop) closeBanksComparisonModal();
+      });
+      el.banksComparisonList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-bank]');
+        if (!btn) return;
+        const bankId = btn.dataset.pickBank;
+        selectBank(bankId, true);
+        closeBanksComparisonModal();
+        const picked = SAUDI_BANKS.find((b) => b.id === bankId);
+        if (picked) {
+          const appliedRate = resolveBankRateForSalary(picked, state.netSalary);
+          showToast(`تم تطبيق نسبة ${picked.name} (${appliedRate.toFixed(2)}%)`);
+        }
+      });
+
+      // الحاسبة المبسطة
+      el.s_salaryInput.addEventListener('input', (e) => {
+        state.netSalary = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.netSalary);
+        applySilentSalaryTierRate();
+        recalculateAll();
+      });
+
+      el.s_commitmentsInput.addEventListener('input', (e) => {
+        state.simpleCommitments = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.simpleCommitments);
+        recalculateAll();
+      });
+
+      el.s_amountInput.addEventListener('input', (e) => {
+        state.loanAmount = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.loanAmount);
+        if (state.targetInstallment > 0) {
+          state.targetInstallment = 0;
+          el.s_targetInstallmentInput.value = '';
+        }
+        recalculateAll();
+      });
+
+      el.s_maxAmountBtn.addEventListener('click', () => {
+        const reg = computeRegulatoryMetrics();
+        if (reg.salary <= 0) {
+          el.s_salaryInput.focus();
+          showToast('أدخل الراتب الصافي أولاً لحساب الحد الأقصى', true);
+          return;
+        }
+        state.targetInstallment = 0;
+        el.s_targetInstallmentInput.value = '';
+        const maxP = Math.max(
+          0,
+          Math.floor(calculatePrincipalFromInstallment(reg.maxAvailableInstallment, state.annualRate, state.months, state.rateType))
+        );
+        state.loanAmount = maxP;
+        el.s_amountInput.value = formatCommas(maxP);
+        el.s_amountInput.classList.remove('pulse-glow');
+        void el.s_amountInput.offsetWidth;
+        el.s_amountInput.classList.add('pulse-glow');
+        recalculateAll();
+      });
+
+      el.s_rateRange.addEventListener('input', (e) => {
+        const val = Math.max(0, parseFloat(e.target.value) || 0);
+        state.annualRate = val;
+        el.s_rateInput.value = val;
+        markManualRateEdit();
+        recalculateAll();
+      });
+
+      el.s_rateInput.addEventListener('input', (e) => {
+        const val = Math.min(100, Math.max(0, parseCleanFloat(e.target.value)));
+        state.annualRate = val;
+        el.s_rateRange.value = Math.min(18, val);
+        markManualRateEdit();
+        recalculateAll();
+      });
+
+      el.s_rateFlatBtn.addEventListener('click', () => setRateType('flat', true));
+      el.s_rateReducingBtn.addEventListener('click', () => setRateType('reducing', true));
+
+      el.s_monthsRange.addEventListener('input', (e) => {
+        const clamped = Math.min(MAX_REGULATORY_MONTHS, Math.max(1, parseInt(e.target.value, 10) || 1));
+        state.months = clamped;
+        syncMonthsUI(clamped);
+        recalculateAll();
+      });
+
+      el.s_monthsQuickPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-months]');
+        if (!btn) return;
+        const clamped = Math.min(MAX_REGULATORY_MONTHS, Math.max(1, parseInt(btn.dataset.months, 10) || 1));
+        state.months = clamped;
+        syncMonthsUI(clamped);
+        recalculateAll();
+      });
+
+      el.s_targetInstallmentInput.addEventListener('input', (e) => {
+        state.targetInstallment = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.targetInstallment);
+        recalculateAll();
+      });
+
+      el.s_clearTargetBtn.addEventListener('click', () => {
+        state.targetInstallment = 0;
+        el.s_targetInstallmentInput.value = '';
+        recalculateAll();
+      });
+
+      el.s_waiveFeeToggle.addEventListener('click', () => {
+        state.waiveAdminFee = !state.waiveAdminFee;
+        recalculateAll();
+      });
+
+      el.s_openScheduleBtn.addEventListener('click', openScheduleModal);
+      el.s_copyBtn.addEventListener('click', copySummaryText);
+
+      // الحاسبة المتقدمة
+      function syncEmploymentSwitches(empType) {
+        state.employmentType = empType;
+        const isEmp = empType === 'employed';
+        el.a_employmentSwitch.setAttribute('data-active', isEmp ? 'first' : 'second');
+        el.a_empEmployedBtn.classList.toggle('text-navy', isEmp);
+        el.a_empEmployedBtn.classList.toggle('text-muted', !isEmp);
+        el.a_empRetiredBtn.classList.toggle('text-navy', !isEmp);
+        el.a_empRetiredBtn.classList.toggle('text-muted', isEmp);
+
+        el.b_employmentSwitch.setAttribute('data-active', isEmp ? 'first' : 'second');
+        el.b_empEmployedBtn.classList.toggle('text-navy', isEmp);
+        el.b_empEmployedBtn.classList.toggle('text-muted', !isEmp);
+        el.b_empRetiredBtn.classList.toggle('text-navy', !isEmp);
+        el.b_empRetiredBtn.classList.toggle('text-muted', isEmp);
+        recalculateAll();
+      }
+
+      el.a_empEmployedBtn.addEventListener('click', () => syncEmploymentSwitches('employed'));
+      el.a_empRetiredBtn.addEventListener('click', () => syncEmploymentSwitches('retired'));
+
+      el.a_salaryInput.addEventListener('input', (e) => {
+        state.netSalary = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.netSalary);
+        el.a_clearSalaryBtn.classList.toggle('hidden', state.netSalary <= 0);
+        applySilentSalaryTierRate();
+        recalculateAll();
+      });
+
+      el.a_clearSalaryBtn.addEventListener('click', () => {
+        state.netSalary = 0;
+        el.a_salaryInput.value = '';
+        el.a_clearSalaryBtn.classList.add('hidden');
+        applySilentSalaryTierRate();
+        recalculateAll();
+      });
+
+      el.a_obYesBtn.addEventListener('click', () => {
+        state.hasObligations = true;
+        el.a_obligationsSwitch.setAttribute('data-active', 'second');
+        el.a_obYesBtn.classList.replace('text-muted', 'text-navy');
+        el.a_obNoBtn.classList.replace('text-navy', 'text-muted');
+        el.a_obligationsAccordion.classList.add('is-open');
+        el.a_switchToNoPrompt.classList.remove('is-open');
+        recalculateAll();
+      });
+
+      el.a_obNoBtn.addEventListener('click', () => {
+        if (state.hasObligations && state.obligations.length > 0) {
+          el.a_switchToNoPrompt.classList.add('is-open');
+          return;
+        }
+        state.hasObligations = false;
+        el.a_obligationsSwitch.setAttribute('data-active', 'first');
+        el.a_obNoBtn.classList.replace('text-muted', 'text-navy');
+        el.a_obYesBtn.classList.replace('text-navy', 'text-muted');
+        el.a_obligationsAccordion.classList.remove('is-open');
+        recalculateAll();
+      });
+
+      el.a_keepHideBtn.addEventListener('click', () => {
+        state.hasObligations = false;
+        el.a_obligationsSwitch.setAttribute('data-active', 'first');
+        el.a_obNoBtn.classList.replace('text-muted', 'text-navy');
+        el.a_obYesBtn.classList.replace('text-navy', 'text-muted');
+        el.a_obligationsAccordion.classList.remove('is-open');
+        el.a_switchToNoPrompt.classList.remove('is-open');
+        recalculateAll();
+      });
+
+      el.a_clearHideBtn.addEventListener('click', () => {
+        state.obligations = [];
+        state.hasObligations = false;
+        el.a_obligationsSwitch.setAttribute('data-active', 'first');
+        el.a_obNoBtn.classList.replace('text-muted', 'text-navy');
+        el.a_obYesBtn.classList.replace('text-navy', 'text-muted');
+        el.a_obligationsAccordion.classList.remove('is-open');
+        el.a_switchToNoPrompt.classList.remove('is-open');
+        renderObligationsList();
+      });
+
+      el.a_openDrawerBtn.addEventListener('click', () => openDrawer(null));
+      el.a_obligationsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'edit') {
+          const item = state.obligations.find((o) => o.id === id);
+          if (item) openDrawer(item);
+        } else {
+          state.obligations = state.obligations.filter((o) => o.id !== id);
+          renderObligationsList();
+        }
+      });
+
+      el.obligationAmountInput.addEventListener('input', (e) => {
+        el.drawerErrorMsg.classList.add('hidden');
+        e.target.value = formatCommas(parseCleanInt(e.target.value));
+        updateDrawerInputContext();
+      });
+      el.saveObligationBtn.addEventListener('click', () => persistObligation(false));
+      el.saveAndAddAnotherBtn.addEventListener('click', () => persistObligation(true));
+      el.closeDrawerBtn.addEventListener('click', closeDrawer);
+      el.drawerBackdrop.addEventListener('click', (e) => {
+        if (e.target === el.drawerBackdrop) closeDrawer();
+      });
+
+      el.a_amountInput.addEventListener('input', (e) => {
+        state.loanAmount = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.loanAmount);
+        if (state.targetInstallment > 0 && state.targetMode === 'amount') {
+          state.targetInstallment = 0;
+          el.a_targetInstallmentInput.value = '';
+        }
+        recalculateAll();
+      });
+
+      function applyAdvMaxLoan() {
+        const reg = computeRegulatoryMetrics();
+        if (reg.salary <= 0) {
+          el.a_salaryInput.focus();
+          showToast('أدخل الراتب الصافي أولاً لحساب الحد الأعلى', true);
+          return;
+        }
+        state.targetInstallment = 0;
+        el.a_targetInstallmentInput.value = '';
+        const maxP = Math.max(
+          0,
+          Math.floor(calculatePrincipalFromInstallment(reg.maxAvailableInstallment, state.annualRate, state.months, state.rateType))
+        );
+        state.loanAmount = maxP;
+        el.a_amountInput.value = formatCommas(maxP);
+        el.a_amountInput.classList.remove('pulse-glow');
+        void el.a_amountInput.offsetWidth;
+        el.a_amountInput.classList.add('pulse-glow');
+        recalculateAll();
+      }
+
+      el.a_applyMaxBtn.addEventListener('click', applyAdvMaxLoan);
+      el.a_fixMaxBtn.addEventListener('click', applyAdvMaxLoan);
+
+      el.a_rateInput.addEventListener('input', (e) => {
+        state.annualRate = Math.min(100, Math.max(0, parseCleanFloat(e.target.value)));
+        markManualRateEdit();
+        recalculateAll();
+      });
+
+      el.a_rateFlatBtn.addEventListener('click', () => setRateType('flat', true));
+      el.a_rateReducingBtn.addEventListener('click', () => setRateType('reducing', true));
+
+      function applyMonths(val) {
+        const clamped = Math.min(MAX_REGULATORY_MONTHS, Math.max(1, val || 1));
+        state.months = clamped;
+        if (state.targetInstallment > 0 && state.targetMode === 'months') {
+          state.targetInstallment = 0;
+          el.a_targetInstallmentInput.value = '';
+        }
+        syncMonthsUI(clamped);
+        recalculateAll();
+      }
+
+      el.a_monthsRange.addEventListener('input', (e) => applyMonths(parseInt(e.target.value, 10) || 1));
+      el.a_monthsInput.addEventListener('input', (e) => {
+        const v = parseCleanInt(e.target.value);
+        if (v > 0) applyMonths(v);
+      });
+      el.a_monthsPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-months]');
+        if (btn) applyMonths(parseInt(btn.dataset.months, 10));
+      });
+
+      el.a_toggleTargetBtn.addEventListener('click', () => {
+        state.targetSectionOpen = !state.targetSectionOpen;
+        el.a_targetAccordion.classList.toggle('is-open', state.targetSectionOpen);
+        el.a_targetChevron.classList.toggle('rotate-180', state.targetSectionOpen);
+      });
+
+      el.a_targetInstallmentInput.addEventListener('input', (e) => {
+        state.targetInstallment = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.targetInstallment);
+        recalculateAll();
+      });
+
+      el.a_targetModeAmountBtn.addEventListener('click', () => {
+        state.targetMode = 'amount';
+        el.a_targetModeAmountBtn.className = 'py-2 px-3 rounded-xl bg-navy text-white text-xs font-bold cursor-pointer';
+        el.a_targetModeMonthsBtn.className = 'py-2 px-3 rounded-xl border border-hairline bg-surfacesoft text-navy text-xs font-bold cursor-pointer';
+        recalculateAll();
+      });
+
+      el.a_targetModeMonthsBtn.addEventListener('click', () => {
+        state.targetMode = 'months';
+        el.a_targetModeMonthsBtn.className = 'py-2 px-3 rounded-xl bg-navy text-white text-xs font-bold cursor-pointer';
+        el.a_targetModeAmountBtn.className = 'py-2 px-3 rounded-xl border border-hairline bg-surfacesoft text-navy text-xs font-bold cursor-pointer';
+        recalculateAll();
+      });
+
+      el.a_waiveFeeBtn.addEventListener('click', () => {
+        state.waiveAdminFee = !state.waiveAdminFee;
+        recalculateAll();
+      });
+
+      el.a_openScheduleBtn.addEventListener('click', openScheduleModal);
+      el.closeScheduleBtn.addEventListener('click', () => el.scheduleDrawerBackdrop.classList.remove('is-open'));
+      el.scheduleDrawerBackdrop.addEventListener('click', (e) => {
+        if (e.target === el.scheduleDrawerBackdrop) el.scheduleDrawerBackdrop.classList.remove('is-open');
+      });
+
+      el.a_copySummaryBtn.addEventListener('click', copySummaryText);
+
+      // أحداث حاسبة شراء المديونية
+      el.b_empEmployedBtn.addEventListener('click', () => syncEmploymentSwitches('employed'));
+      el.b_empRetiredBtn.addEventListener('click', () => syncEmploymentSwitches('retired'));
+
+      el.b_salaryInput.addEventListener('input', (e) => {
+        state.netSalary = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.netSalary);
+        applySilentSalaryTierRate();
+        recalculateAll();
+      });
+
+      el.b_openDrawerBtn.addEventListener('click', () => openDrawer(null));
+      el.b_obligationsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'edit') {
+          const item = state.obligations.find((o) => o.id === id);
+          if (item) openDrawer(item);
+        } else {
+          state.obligations = state.obligations.filter((o) => o.id !== id);
+          renderObligationsList();
+        }
+      });
+
+      el.b_existingBalanceInput.addEventListener('input', (e) => {
+        state.buyoutExistingBalance = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.buyoutExistingBalance);
+        recalculateAll();
+      });
+
+      el.b_existingRemMonthsInput.addEventListener('input', (e) => {
+        const val = parseCleanInt(e.target.value);
+        if (val > 0) {
+          state.buyoutRemMonths = Math.min(MAX_REGULATORY_MONTHS, val);
+          recalculateAll();
+        }
+      });
+
+      el.b_existingOldRateInput.addEventListener('input', (e) => {
+        state.buyoutOldRate = Math.min(100, Math.max(0, parseCleanFloat(e.target.value)));
+        recalculateAll();
+      });
+
+      el.b_newRateInput.addEventListener('input', (e) => {
+        state.buyoutNewRate = Math.min(100, Math.max(0, parseCleanFloat(e.target.value)));
+        markManualRateEdit();
+        recalculateAll();
+      });
+
+      el.b_goalBuyoutOnlyBtn.addEventListener('click', () => {
+        state.buyoutGoal = 'buyout_only';
+        el.b_goalSwitch.setAttribute('data-active', 'first');
+        el.b_goalBuyoutOnlyBtn.classList.replace('text-muted', 'text-navy');
+        el.b_goalExtraCashBtn.classList.replace('text-navy', 'text-muted');
+        el.b_extraCashAccordion.classList.remove('is-open');
+        recalculateAll();
+      });
+
+      el.b_goalExtraCashBtn.addEventListener('click', () => {
+        state.buyoutGoal = 'extra_cash';
+        el.b_goalSwitch.setAttribute('data-active', 'second');
+        el.b_goalExtraCashBtn.classList.replace('text-muted', 'text-navy');
+        el.b_goalBuyoutOnlyBtn.classList.replace('text-navy', 'text-muted');
+        el.b_extraCashAccordion.classList.add('is-open');
+        const reg = computeRegulatoryMetrics();
+        if (reg.salary > 0) {
+          const maxP = Math.max(
+            0,
+            Math.floor(calculatePrincipalFromInstallment(reg.maxAvailableInstallment, state.buyoutNewRate, state.buyoutNewMonths, 'flat'))
+          );
+          if (maxP > state.buyoutTotalNewLoan) {
+            state.buyoutTotalNewLoan = maxP;
+            el.b_totalNewLoanInput.value = formatCommas(maxP);
+          }
+        }
+        recalculateAll();
+      });
+
+      el.b_totalNewLoanInput.addEventListener('input', (e) => {
+        state.buyoutTotalNewLoan = parseCleanInt(e.target.value);
+        e.target.value = formatCommas(state.buyoutTotalNewLoan);
+        recalculateAll();
+      });
+
+      function applyMaxBuyoutLoan() {
+        const reg = computeRegulatoryMetrics();
+        if (reg.salary <= 0) {
+          el.b_salaryInput.focus();
+          showToast('أدخل الراتب الصافي أولاً لحساب الحد الأعلى', true);
+          return;
+        }
+        state.buyoutGoal = 'extra_cash';
+        el.b_goalSwitch.setAttribute('data-active', 'second');
+        el.b_goalExtraCashBtn.classList.replace('text-muted', 'text-navy');
+        el.b_goalBuyoutOnlyBtn.classList.replace('text-navy', 'text-muted');
+        el.b_extraCashAccordion.classList.add('is-open');
+
+        const maxP = Math.max(
+          0,
+          Math.floor(calculatePrincipalFromInstallment(reg.maxAvailableInstallment, state.buyoutNewRate, state.buyoutNewMonths, 'flat'))
+        );
+        state.buyoutTotalNewLoan = maxP;
+        el.b_totalNewLoanInput.value = formatCommas(maxP);
+        el.b_totalNewLoanInput.classList.remove('pulse-glow');
+        void el.b_totalNewLoanInput.offsetWidth;
+        el.b_totalNewLoanInput.classList.add('pulse-glow');
+        recalculateAll();
+      }
+
+      el.b_applyMaxBuyoutBtn.addEventListener('click', applyMaxBuyoutLoan);
+      el.b_fixMaxBannerBtn.addEventListener('click', applyMaxBuyoutLoan);
+
+      el.b_newMonthsRange.addEventListener('input', (e) => {
+        const clamped = Math.min(MAX_REGULATORY_MONTHS, Math.max(1, parseInt(e.target.value, 10) || 1));
+        state.buyoutNewMonths = clamped;
+        syncBuyoutMonthsUI(clamped);
+        recalculateAll();
+      });
+
+      el.b_newMonthsPills.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-months]');
+        if (!btn) return;
+        const clamped = Math.min(MAX_REGULATORY_MONTHS, Math.max(1, parseInt(btn.dataset.months, 10) || 1));
+        state.buyoutNewMonths = clamped;
+        syncBuyoutMonthsUI(clamped);
+        recalculateAll();
+      });
+
+      el.b_waiveFeeBtn.addEventListener('click', () => {
+        state.waiveAdminFee = !state.waiveAdminFee;
+        recalculateAll();
+      });
+
+      el.b_openScheduleBtn.addEventListener('click', openScheduleModal);
+      el.b_copySummaryBtn.addEventListener('click', copySummaryText);
+
+      el.m_scrollResultsBtn.addEventListener('click', () => {
+        const target =
+          state.mode === 'simple'
+            ? el.s_resultsPanel
+            : state.mode === 'buyout'
+            ? el.b_resultsPanel
+            : el.a_resultsPanel;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // التهيئة الأولية
+      populateBankSelectors();
+      el.s_amountInput.value = formatCommas(state.loanAmount);
+      el.a_amountInput.value = formatCommas(state.loanAmount);
+      setMode('simple');
+    })();
+  </script>
+</body>
+</html>
